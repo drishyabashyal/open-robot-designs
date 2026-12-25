@@ -1,0 +1,10 @@
+partdown 3
+part "Motor encoder" {
+  bought
+  designation ""
+  mass 10 g
+  color "#2a5f46"
+  body = import("motor_encoder.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame face = place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, 1])
+}

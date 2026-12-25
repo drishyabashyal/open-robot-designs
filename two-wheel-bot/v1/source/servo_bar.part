@@ -1,0 +1,12 @@
+partdown 3
+part "Servo clamp bar" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+  // Sits behind two servo ears, so their screws have inserts to pull on.
+  sketch plan on xy { outline = rect(8 mm, 19 mm, corner: 1.5 mm) - circle(d: 4 mm, center: [0, 5 mm]) - circle(d: 4 mm, center: [0, -5 mm]) }
+  bar = extrude(plan, 6 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,9 @@
+partdown 3
+part "IMU" {
+  bought
+  designation "GY-91"
+  mass 2 g
+  color "#6a3d9a"
+  body = import("imu.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

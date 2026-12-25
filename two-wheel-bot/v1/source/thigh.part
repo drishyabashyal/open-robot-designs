@@ -1,0 +1,41 @@
+partdown 3
+part "Thigh" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 5, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+  // Clamps over the servo horn, and carries the knee pivot.
+  sketch plan on yz(65 mm) { outline = slot(from: [0, 0], to: [41.7812 mm, -49.7929 mm], width: 28 mm, end_width: 18 mm) }
+  arm = extrude(plan, 8 mm)
+  soft = fillet(edges(arm.right, arm.sides), 1.5 mm)
+  sketch boss_plan on yz(72 mm) { boss = circle(d: 16 mm) }
+  hip_boss = extrude(boss_plan, 5 mm)
+  // Narrow shoulders touch only the inner rings of the bearings.
+  sketch hip_tip_plan on yz(76 mm) { tip = circle(d: 5.2 mm) }
+  hip_tip = extrude(hip_tip_plan, 2 mm)
+  sketch knee_tip_plan on yz(72 mm) { tip = circle(d: 5.2 mm, center: [41.7812 mm, -49.7929 mm]) }
+  knee_tip = extrude(knee_tip_plan, 2 mm)
+  // Finger guard: this fin slides over the thinner rocker link, to cover the gap that closes as the leg folds.
+  sketch guard_plan on yz(70.2 mm) { fin = polygon([[38.49 mm, -61.85 mm], [34.98 mm, -60.28 mm], [32.28 mm, -57.91 mm], [31.23 mm, -56.49 mm], [30.17 mm, -54.42 mm], [29.06 mm, -50.04 mm], [28.13 mm, -48.04 mm], [26.42 mm, -46.03 mm], [24.20 mm, -44.60 mm], [21.66 mm, -43.88 mm], [19.02 mm, -43.93 mm], [16.50 mm, -44.74 mm], [14.33 mm, -46.24 mm], [12.69 mm, -48.32 mm], [11.73 mm, -50.77 mm], [11.51 mm, -53.41 mm], [12.05 mm, -56.56 mm], [-30.06 mm, -32.12 mm], [-28.97 mm, -29.11 mm], [-28.84 mm, -27.35 mm], [-29.07 mm, -25.60 mm], [-30.03 mm, -23.14 mm], [-33.68 mm, -17.25 mm], [-35.64 mm, -12.70 mm], [-37.19 mm, -6.97 mm], [-37.83 mm, -0.86 mm], [0.00 mm, 0.00 mm], [41.78 mm, -49.79 mm]]) }
+  guard = extrude(guard_plan, 2.8 mm)
+  // The horn sits in this pocket, so its shape carries the torque and not just two screws.
+  sketch horn_plan on yz(69.2 mm) { horn = slot(from: [0, 0], to: [15.4269 mm, -18.3851 mm], width: 15.4 mm, end_width: 8.6 mm) }
+  horn_pocket = cut(horn_plan, depth: 6 mm)
+  // Heat-set inserts go in from the inner face, so the bolts pull them tight.
+  sketch bore_plan on yz(76.4 mm) { bore = circle(d: 4 mm) }
+  bores = cut(bore_plan, depth: 13 mm)
+  sketch knee_bore_plan on yz(72.4 mm) { bore = circle(d: 4 mm, center: [41.7812 mm, -49.7929 mm]) }
+  knee_bore = cut(knee_bore_plan, depth: 9 mm)
+  sketch bolt_plan on yz(79 mm) { bolts = circle(d: 3.3 mm) + circle(d: 3.3 mm, center: [41.7812 mm, -49.7929 mm]) }
+  bolt_holes = cut(bolt_plan, depth: 14 mm)
+  sketch horn_screw_plan on yz(78 mm) { holes = circle(d: 3.4 mm, center: [12.8558 mm, -15.3209 mm]) + circle(d: 3.4 mm, center: [15.4269 mm, -18.3851 mm]) }
+  horn_screws = cut(horn_screw_plan, depth: 14 mm)
+  sketch window_plan on yz(74 mm) { window = slot(from: [22.4976 mm, -26.8116 mm], to: [32.1394 mm, -38.3022 mm], width: 7 mm) }
+  window = cut(window_plan, depth: 10 mm)
+  frame print_bed = place(origin: [65 mm, 0, 0], z: [-1, 0, 0])
+  frame hip = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame knee = place(origin: [0, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame horn_seat = place(origin: [68 mm, 0, 0], z: [1, 0, 0], x: [0, 0.64279, -0.76604])
+  frame screw0 = place(origin: [73 mm, 12.8558 mm, -15.3209 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw1 = place(origin: [73 mm, 15.4269 mm, -18.3851 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

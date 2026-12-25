@@ -1,0 +1,120 @@
+partdown 3
+part "Body tub" {
+  material "PETG"
+  color "#ece6da"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param half_width = 55 mm in 53..60 mm "Half the body width"
+  param wall = 3.6 mm in 3..5 mm "Wall"
+
+  // The wedge, seen from the side. The hood continues the same outline.
+  sketch wedge on yz { outline = polygon([[-46 mm, -42 mm], [-67 mm, -4 mm], [-58 mm, 26 mm], [-40 mm, 74 mm], [44 mm, 74 mm], [64 mm, 26 mm], [50 mm, -42 mm]], corner: [8 mm, 10 mm, 14 mm, 12 mm, 12 mm, 12 mm, 8 mm]) }
+  body = extrude(wedge, 2 * half_width, both: true)
+  soft_edges = fillet(edges(body.left + body.right, body.sides), 5 mm)
+  // The hood takes over above this line.
+  rim = cut(above: xy(26 mm))
+  hollow = shell(open: rim.floor, wall: wall)
+
+  // Hip servo: its case passes through the wall, and four M3 screws clamp its ears to two bars with inserts.
+  sketch servo_plan on yz(60 mm) {
+    case = rect(41 mm, 21 mm, center: [10 mm, 0], corner: 1 mm)
+    ribs = rect(57 mm, 3.4 mm, center: [10 mm, 0])
+    ears = repeat(circle(d: 3.4 mm), at: [[-14.8 mm, -5 mm], [-14.8 mm, 5 mm], [34.8 mm, -5 mm], [34.8 mm, 5 mm]])
+    cap_screws = repeat(circle(d: 3.4 mm), at: [[-26 mm, 16 mm], [26 mm, 16 mm]])
+    hood_screws = repeat(circle(d: 3.4 mm), at: [[-47 mm, 21 mm], [44 mm, 21 mm]])
+  }
+  servo_window = cut(servo_plan, depth: 14 mm)
+  servo_window_left = mirror(servo_window, across: yz)
+
+  // The rocker link of each leg pivots on this boss, in an M3 heat-set insert.
+  sketch pivot_plan on yz(53 mm) { boss = circle(d: 17 mm, center: [-45 mm, -13 mm]) }
+  pivot_boss = extrude(pivot_plan, 11 mm)
+  // This wedge lets the boss print without support.
+  sketch gusset_plan on xz(41 mm) { wedge = polygon([[53 mm, -33.5 mm], [64 mm, -20.5 mm], [64 mm, -13 mm], [53 mm, -13 mm]]) }
+  pivot_gusset = extrude(gusset_plan, 8 mm)
+  sketch pivot_bore_plan on yz(66 mm) { bore = circle(d: 4 mm, center: [-45 mm, -13 mm]) }
+  pivot_bore = cut(pivot_bore_plan, depth: 14 mm)
+  pivot_boss_left = mirror(pivot_boss + pivot_gusset, across: yz)
+  pivot_bore_left = mirror(pivot_bore, across: yz)
+
+  // Ledges carry the electronics deck. Their undersides lean 45 degrees, so they print without support.
+  let ledge = formula(s, is: polygon([[s * 52 mm, -0.6 mm], [s * 52 mm, 18 mm], [s * 43.4 mm, 18 mm], [s * 43.4 mm, 8 mm]]))
+  sketch front_ledge_plan on xz(32 mm) { outline = ledge(1) + ledge(-1) }
+  front_ledges = extrude(front_ledge_plan, 8 mm)
+  sketch rear_ledge_plan on xz(-58 mm) { outline = ledge(1) + ledge(-1) }
+  rear_ledges = extrude(rear_ledge_plan, 8 mm)
+  sketch ledge_holes_plan on xy(18 mm) { holes = repeat(circle(d: 4 mm), at: [[47.2 mm, -36 mm], [-47.2 mm, -36 mm], [47.2 mm, 54 mm], [-47.2 mm, 54 mm]]) }
+  ledge_holes = cut(ledge_holes_plan, depth: 7 mm)
+
+  // The visor sits in a shallow recess, with the sonar behind it.
+  frame face = place(origin: [0, -62.5 mm, 11 mm], z: [0, -0.95783, 0.28735], x: [1, 0, 0])
+  sketch visor_recess on face { outline = rect(96 mm, 26 mm, corner: 6 mm) }
+  visor_seat = cut(visor_recess, depth: 1.6 mm)
+  sketch visor_opening on face { outline = rect(80 mm, 23 mm, corner: 3 mm) }
+  visor_window = cut(visor_opening, depth: 8 mm)
+  // Bosses behind the visor's ends take its heat-set inserts.
+  sketch visor_boss_plan on face { bosses = circle(d: 8.4 mm, center: [-44.5 mm, 0]) + circle(d: 8.4 mm, center: [44.5 mm, 0]) }
+  visor_bosses = extrude(visor_boss_plan, 6 mm, from: 3 mm, down: true)
+  sketch visor_screws on face { holes = repeat(circle(d: 4 mm), at: [[-44.5 mm, 0], [44.5 mm, 0]]) }
+  visor_holes = cut(visor_screws, depth: 12 mm)
+
+  // The battery drops out through the belly. The wider middle lets its strap pass on both sides.
+  sketch belly_plan on xy(-46 mm) { door = rect(38 mm, 78 mm, center: [0, 1 mm], corner: 3 mm) + rect(44 mm, 25 mm, center: [0, 1 mm], corner: 1 mm) }
+  belly_door = cut(belly_plan, depth: 18 mm, both: true)
+  sketch hatch_boss_plan on xy(-39 mm) { bosses = repeat(circle(d: 9 mm), at: [[25 mm, -30 mm], [-25 mm, -30 mm], [25 mm, 32 mm], [-25 mm, 32 mm]]) }
+  hatch_bosses = extrude(hatch_boss_plan, 6 mm)
+  sketch hatch_hole_plan on xy(-34 mm) { holes = repeat(circle(d: 4 mm), at: [[25 mm, -30 mm], [-25 mm, -30 mm], [25 mm, 32 mm], [-25 mm, 32 mm]]) }
+  hatch_holes = cut(hatch_hole_plan, depth: 9 mm)
+  // A nest beside the battery holds its fuse.
+  sketch fuse_nest_plan on xy(-39 mm) { outline = rect(16.6 mm, 21.6 mm, center: [36 mm, 21 mm], corner: 2 mm) - rect(13.4 mm, 18.4 mm, center: [36 mm, 21 mm]) }
+  fuse_nest = extrude(fuse_nest_plan, 5 mm)
+  // The low-voltage cutoff sits on the other side of the battery.
+  sketch cutoff_nest_plan on xy(-39 mm) { outline = rect(25.6 mm, 48.6 mm, center: [-35.5 mm, 4 mm], corner: 2 mm) - rect(22.4 mm, 45.4 mm, center: [-35.5 mm, 4 mm]) }
+  cutoff_nest = extrude(cutoff_nest_plan, 5 mm)
+  // A cable tie through each pair of slots holds the fuse and the cutoff down.
+  sketch tie_plan on xy(-46 mm) { slots = repeat(rect(6 mm, 2.4 mm), at: [[36 mm, 8 mm], [36 mm, 34 mm], [-38 mm, -22.4 mm], [-38 mm, 30.4 mm]]) }
+  tie_slots = cut(tie_plan, depth: 18 mm, both: true)
+  // Motor and encoder leads come up here from both legs.
+  sketch lead_plan on xy(-46 mm) { slots = slot(from: [39 mm, -32 mm], to: [39 mm, -24 mm], width: 8 mm) + slot(from: [-39 mm, -32 mm], to: [-39 mm, -24 mm], width: 8 mm) }
+  lead_slots = cut(lead_plan, depth: 16 mm, both: true)
+
+  // Main power button, reached from behind.
+  frame rear = place(origin: [0, 58.6471 mm, 0], z: [0, 0.97946, -0.20165], x: [-1, 0, 0])
+  sketch button_plan on rear { hole = circle(d: 20.3 mm) }
+  button_hole = cut(button_plan, depth: 10 mm)
+
+  frame print_bed = place(origin: [0, 0, -42 mm], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame ground = place(origin: [0, 0, -168.4423 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame hip_r = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame hip_l = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame rock_r = place(origin: [0, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame rock_l = place(origin: [0, -45 mm, -13 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame servo_r = place(origin: [66 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame servo_l = place(origin: [-66 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame visor_out = place(origin: [0, -62.5 mm, 11 mm], z: [0, -0.95783, 0.28735], x: [1, 0, 0])
+  frame cutoff_seat = place(origin: [-35.5 mm, 4 mm, -38.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame fuse_seat = place(origin: [36 mm, 21 mm, -38.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame button_out = place(origin: [0, 58.6471 mm, 0], z: [0, 0.97946, -0.20165], x: [-1, 0, 0])
+  frame ear_r0 = place(origin: [55 mm, -14.8 mm, -5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ear_r1 = place(origin: [55 mm, -14.8 mm, 5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ear_r2 = place(origin: [55 mm, 34.8 mm, -5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ear_r3 = place(origin: [55 mm, 34.8 mm, 5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ear_l0 = place(origin: [-55 mm, -14.8 mm, -5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame ear_l1 = place(origin: [-55 mm, -14.8 mm, 5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame ear_l2 = place(origin: [-55 mm, 34.8 mm, -5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame ear_l3 = place(origin: [-55 mm, 34.8 mm, 5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame bar_r0 = place(origin: [48.2 mm, -14.8 mm, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame bar_r1 = place(origin: [48.2 mm, 34.8 mm, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame bar_l0 = place(origin: [-48.2 mm, -14.8 mm, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame bar_l1 = place(origin: [-48.2 mm, 34.8 mm, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hood_screw_r0 = place(origin: [55 mm, -47 mm, 21 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame hood_screw_r1 = place(origin: [55 mm, 44 mm, 21 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame hood_screw_l0 = place(origin: [-55 mm, -47 mm, 21 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hood_screw_l1 = place(origin: [-55 mm, 44 mm, 21 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cap_screw_r0 = place(origin: [51.4 mm, -26 mm, 16 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cap_screw_r1 = place(origin: [51.4 mm, 26 mm, 16 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cap_screw_l0 = place(origin: [-51.4 mm, -26 mm, 16 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_screw_l1 = place(origin: [-51.4 mm, 26 mm, 16 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,9 @@
+partdown 3
+part "Raspberry Pi 5" {
+  bought
+  designation "Raspberry Pi 5"
+  mass 25 g
+  color "#2f7d4f"
+  body = import("pi_board.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

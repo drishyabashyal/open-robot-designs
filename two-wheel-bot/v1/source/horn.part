@@ -1,0 +1,9 @@
+partdown 3
+part "Aluminium servo horn" {
+  bought
+  designation "25T aluminium arm"
+  mass 4 g
+  color "#c3c7cc"
+  body = import("horn.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

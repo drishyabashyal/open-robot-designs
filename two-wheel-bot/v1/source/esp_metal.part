@@ -1,0 +1,9 @@
+partdown 3
+part "ESP32 module" {
+  bought
+  designation ""
+  mass 3 g
+  color "#b9bdc2"
+  body = import("esp_metal.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

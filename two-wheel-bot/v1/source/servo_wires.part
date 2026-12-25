@@ -1,0 +1,9 @@
+partdown 3
+part "Servo lead" {
+  bought
+  designation ""
+  mass 2 g
+  color "#c4511f"
+  body = import("servo_wires.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

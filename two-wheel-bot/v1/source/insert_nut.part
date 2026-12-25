@@ -1,0 +1,12 @@
+partdown 3
+part "Display clamp" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+  // A printed nut with an insert, behind each corner of the display.
+  sketch plan on xy { outline = rect(7.6 mm, 7.6 mm, corner: 2 mm) - circle(d: 4 mm) }
+  nut = extrude(plan, 6 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

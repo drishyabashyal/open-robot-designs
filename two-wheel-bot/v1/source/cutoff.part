@@ -1,0 +1,16 @@
+partdown 3
+part "Low-voltage cutoff" {
+  // why: the alarm only beeps, so this has to disconnect a pack that runs low.
+  // rough: a common board size. Measure the one that is used.
+  bought
+  designation "3S low-voltage cutoff, 10 A or more, up to 45 x 22 x 13 mm"
+  mass 14 g
+  color "#2c6b52"
+  sketch plan on xy { outline = rect(22 mm, 45 mm, corner: 1.5 mm) }
+  board = extrude(plan, 3 mm)
+  sketch parts_plan on board.top { parts = rect(16 mm, 14 mm, center: [0, 8 mm], corner: 1 mm) + rect(16 mm, 8 mm, center: [0, -14 mm], corner: 1 mm) }
+  parts = extrude(parts_plan, 8 mm)
+  color parts.end "#1f2125"
+  color parts.sides "#1f2125"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

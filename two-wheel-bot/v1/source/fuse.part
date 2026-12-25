@@ -1,0 +1,15 @@
+partdown 3
+part "Battery fuse holder" {
+  // why: a short in the wiring should blow this before the leads overheat, so it goes first after the battery.
+  bought
+  designation "Inline blade fuse holder with 10 A fuse"
+  mass 8 g
+  color "#1f2125"
+  sketch plan on xy { outline = rect(13 mm, 18 mm, corner: 1.5 mm) }
+  holder = extrude(plan, 13 mm)
+  sketch fuse_plan on holder.top { fuse = rect(4 mm, 14 mm) }
+  fuse = extrude(fuse_plan, 5 mm)
+  color fuse.end "#a5673f"
+  color fuse.sides "#a5673f"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

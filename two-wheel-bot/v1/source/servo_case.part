@@ -1,0 +1,9 @@
+partdown 3
+part "Hip servo" {
+  bought
+  designation "DS3240MG, 40 kgf-cm, 25T"
+  mass 55 g
+  color "#23252a"
+  body = import("servo_case.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

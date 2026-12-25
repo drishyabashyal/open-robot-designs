@@ -1,0 +1,36 @@
+partdown 3
+part "Hip cap" {
+  material "PETG"
+  color "#e5602b"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  // Carries the outer end of the hip axis, so the servo shaft isn't bent by the leg.
+  sketch plan on yz(78 mm) { outline = polygon([[-60 mm, -12 mm], [-37 mm, 25 mm], [37 mm, 25 mm], [35 mm, 3 mm], [12 mm, -17 mm], [-46 mm, -28 mm]], corner: [9 mm, 9 mm, 9 mm, 9 mm, 14 mm, 9 mm]) }
+  plate = extrude(plan, 5 mm)
+  soft = fillet(edges(plate.right, plate.sides), 2 mm)
+  sketch post_plan on yz(55 mm) { posts = circle(d: 10 mm, center: [-26 mm, 16 mm]) + circle(d: 10 mm, center: [26 mm, 16 mm]) }
+  posts = extrude(post_plan, 24 mm)
+  sketch spacer_plan on yz(73 mm) { spacer = circle(d: 5.2 mm, center: [-45 mm, -13 mm]) }
+  spacer = extrude(spacer_plan, 6 mm)
+  // The shoulder widens behind its tip, for strength.
+  sketch shoulder_plan on yz(74.5 mm) { shoulder = circle(d: 11 mm, center: [-45 mm, -13 mm]) }
+  shoulder = extrude(shoulder_plan, 4 mm)
+  sketch insert_plan on yz(64 mm) { holes = circle(d: 4 mm, center: [-26 mm, 16 mm]) + circle(d: 4 mm, center: [26 mm, 16 mm]) }
+  inserts = cut(insert_plan, depth: 10 mm)
+  sketch pocket_plan on yz(82 mm) { bearing = circle(d: 10.1 mm) }
+  bearing_pocket = cut(pocket_plan, depth: 6 mm)
+  sketch axle_plan on yz(84 mm) { holes = circle(d: 7 mm) }
+  axle_hole = cut(axle_plan, depth: 4 mm)
+  sketch rocker_bolt_plan on yz(84 mm) { hole = circle(d: 3.3 mm, center: [-45 mm, -13 mm]) }
+  rocker_bolt = cut(rocker_bolt_plan, depth: 14 mm)
+  // Three slashes save weight between the two pivots.
+  sketch slash_plan on yz(84 mm) { slashes = repeat(slot(from: [-34 mm, -3 mm], to: [-28 mm, 11 mm], width: 4.5 mm), at: [[0, 0], [8.5 mm, 0], [17 mm, 0]]) }
+  slashes = cut(slash_plan, depth: 7 mm)
+  frame print_bed = place(origin: [83 mm, 0, 0], z: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame bearing = place(origin: [78 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame hip_bolt = place(origin: [83 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame hip_ring = place(origin: [82 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame rock_bolt = place(origin: [83 mm, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

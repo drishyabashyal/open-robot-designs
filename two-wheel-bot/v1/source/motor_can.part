@@ -1,0 +1,10 @@
+partdown 3
+part "Gear motor" {
+  bought
+  designation "GA25-370 12 V 150 rpm with encoder"
+  mass 85 g
+  color "#c3c7cc"
+  body = import("motor_can.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame face = place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, 1])
+}

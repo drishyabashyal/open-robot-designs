@@ -1,0 +1,15 @@
+partdown 3
+part "Lidar base" {
+  // rough: a stand-in for a small puck lidar, sized like the common 55 mm ones.
+  bought
+  designation "Small 360 degree puck lidar"
+  mass 80 g
+  color "#1f2125"
+  sketch plan on xy { outline = rect(51 mm, 51 mm, corner: 13 mm) }
+  base = extrude(plan, 19 mm)
+  soft = fillet(edges(base.top, base.sides), 2 mm)
+  sketch collar_plan on xy(18 mm) { collar = circle(d: 40 mm) }
+  collar = extrude(collar_plan, 2 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spin = place(origin: [0, 0, 20 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

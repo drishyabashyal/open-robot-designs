@@ -1,0 +1,10 @@
+partdown 3
+part "Display panel" {
+  bought
+  designation ""
+  mass 12 g
+  color "#dfe2e6"
+  body = import("lcd_panel.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [21.25 mm, 33.6 mm, 1.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

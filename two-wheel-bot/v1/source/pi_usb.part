@@ -1,0 +1,9 @@
+partdown 3
+part "Raspberry Pi USB ports" {
+  bought
+  designation ""
+  mass 6 g
+  color "#c3c7cc"
+  body = import("pi_usb.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
