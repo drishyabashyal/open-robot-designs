@@ -1,0 +1,13 @@
+partdown 2
+part "15 mm rail (yours)" {
+  material "6061-T6"
+  color "#b9bec4"
+  bought
+
+  param shown: length = 160 in 40..420 "Length shown"
+
+  // Your rail file, turned so that it runs along X with its top face at Z = 0.
+  rail = import("rail.step", origin: place(origin: [0, 7.5, 0], z: [0, 1, 0], x: [0, 0, 1]))
+  // Only a piece is shown, so that the clips are easy to see.
+  shorter = cut(above: yz(shown))
+}

@@ -1,0 +1,36 @@
+partdown 2
+part "Locking wire cover" {
+  material "PETG"
+  color "#3f6fb5"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length: length = 13 in 8..60 "Length along the rail"
+  param wires: count = 1 in 1..4 "Number of wires"
+  param wire: length = 6.1 in 3..12 "Wire thickness"
+  let bore_d = wire + 0.3
+  // Wires sit side by side with a 1.2 wall between them.
+  let step = bore_d + 1.2
+  let side = step * (wires - 1) / 2
+  let half = max(side + bore_d / 2 + 1.5, 5)
+  let middle = 1 + bore_d / 2
+  param press: length = 0.15 in 0..0.5 "How far it presses on the wires"
+  param hook: length = 0.7 in 0.4..0.9 "How far the hooks reach under the holder"
+
+  let leg = 1.2
+  let roof = 1 + wire - press
+  // A wider cover has a thicker roof, so that it doesn't bow.
+  let top = roof + 1.6 + 0.4 * (wires - 1)
+  let gap = half + 0.1
+
+  // Square hooks grip under the holder's ledges, so that pulling on a wire can't open them. Pry the lips outward to open it.
+  sketch cover_plan on yz {
+    one = polygon([[0, roof], [gap, roof], [gap, 1.85], [half - hook, 1.85], [half - hook, 1.3], [gap + 0.1, 0.2], [gap + leg + 1.6, 0.2], [gap + leg + 1.6, 1.4], [gap + leg, 2.2], [gap + leg, top - 0.8], [gap + leg - 0.8, top], [0, top]])
+    outline = one + mirror(one, across: y)
+  }
+  cover = extrude(cover_plan, length)
+  // Rounds the roots of the legs, where they bend most.
+  leg_roots = fillet(edges(near: [length / 2, gap, roof]) + edges(near: [length / 2, -gap, roof]), 0.5)
+  frame print_bed = place(cover.start, at: [0, 0])
+  frame seat = place(origin: [length / 2, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

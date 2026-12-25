@@ -1,0 +1,49 @@
+partdown 2
+part "Wire holder" {
+  material "PETG"
+  color "#e8743b"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length: length = 20 in 20..60 "Length along the rail"
+  param wires: count = 1 in 1..4 "Number of wires"
+  param wire: length = 6.1 in 3..12 "Wire thickness"
+  let bore_d = wire + 0.3
+  // Wires sit side by side with a 1.2 wall between them.
+  let step = bore_d + 1.2
+  let side = step * (wires - 1) / 2
+  let half = max(side + bore_d / 2 + 1.5, 5)
+  let middle = 1 + bore_d / 2
+
+  // Open channels that the wires drop into. The cover holds them down.
+  sketch body_plan on yz {
+    channels = repeat(circle(d: bore_d, center: [0, middle]) + rect(bore_d, 20, center: [0, middle + 10]), at: plot(i, from: 0, to: 3, count: 4, at: [-side + step * min(i, wires - 1), 0]))
+    block = polygon([[-half + 1, 0], [half - 1, 0], [half - 1, 2.2], [half, 2.2], [half, middle + 2], [half - 0.5, middle + 2.6], [-half + 0.5, middle + 2.6], [-half, middle + 2], [-half, 2.2], [-half + 1, 2.2]])
+    outline = block - channels
+  }
+  body = extrude(body_plan, length)
+  // Two teeth that drop into the base and then slide under its lips.
+  let start = (length - 20) / 2
+  sketch tooth_plan on yz(start + 0.8) {
+    tooth = polygon([[-2.1, 0.5], [-2.1, -0.5], [-3.2, -1.6], [-3.2, -2.4], [3.2, -2.4], [3.2, -1.6], [2.1, -0.5], [2.1, 0.5]])
+  }
+  tooth = extrude(tooth_plan, 3.3)
+  far_tooth = repeat(tooth, count: 2, by: [10, 0, 0])
+  // The backs of the teeth slant like the spring hooks, so that pulling back draws the hooks in tighter.
+  sketch slant_plan on xy {
+    one = polygon([[start + 0.5, -3.2], [start + 0.8, -3.2], [start + 1.1, -2.3], [start + 1.1, 2.3], [start + 0.8, 3.2], [start + 0.5, 3.2]])
+    two = polygon([[start + 10.5, -3.2], [start + 10.8, -3.2], [start + 11.1, -2.3], [start + 11.1, 2.3], [start + 10.8, 3.2], [start + 10.5, 3.2]])
+    slants = one + two
+  }
+  slants = cut(slant_plan, depth: 2.5)
+  // The fronts slope at 45 degrees, so that the teeth print without supports standing on the far end.
+  sketch slope_plan on xz {
+    near_slope = polygon([[start + 4.1, 0], [start + 4.1, -2.5], [start + 1.6, -2.5]])
+    far_slope = polygon([[start + 14.1, 0], [start + 14.1, -2.5], [start + 11.6, -2.5]])
+    slopes = near_slope + far_slope
+  }
+  slopes = cut(slope_plan, depth: 8, both: true)
+  frame print_bed = place(body.end, at: [0, 0])
+  frame slide = place(origin: [length / 2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame cover_seat = place(origin: [length / 2, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

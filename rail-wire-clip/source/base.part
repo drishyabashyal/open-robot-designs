@@ -1,0 +1,64 @@
+partdown 2
+part "Twist-in base" {
+  material "PETG"
+  color "#4b9b5f"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  let length = 26
+  let c = length / 2
+
+  // The floor, with room beside it for the two spring fingers.
+  sketch floor_plan on xy {
+    floor_area = rect(length, 15, center: [c, 0], corner: 1.5) - rect(12.6, 3, center: [17.7, 6.9]) - rect(12.6, 3, center: [17.7, -6.9])
+  }
+  floor_plate = extrude(floor_plan, 1.8)
+
+  // The foot. Its head drops through the 3.5 opening lengthwise, and hooks under both lips after a quarter turn.
+  // why: this is the 3-dot foot that was test printed and felt right. It overlaps the rail's lips by 0.15 on purpose, to grip.
+  sketch neck_plan on xy {
+    // why: the two square corners stop the turn at 90 degrees. Clockwise from above locks it.
+    neck = circle(d: 3.3, center: [c, 0]) + rect(1.65, 1.65, center: [c + 0.825, -0.825]) + rect(1.65, 1.65, center: [c - 0.825, 0.825])
+  }
+  neck = extrude(neck_plan, 1.6, down: true)
+  sketch head_plan on xy(-1.05) { head = circle(d: 5.4, center: [c, 0]) & rect(3.2, 6, center: [c, 0]) }
+  head = extrude(head_plan, 2.3, down: true)
+  // Ramps on the leading corners, so that the head wedges under the lips as it turns.
+  sketch ramp_plan on xz { ramp = polygon([[c + 0.3, -1.05], [c + 1.7, -1.65], [c + 1.7, -1.04], [c + 0.3, -1.04]]) }
+  ramp = cut(ramp_plan, depth: 2, from: 1.7)
+  sketch back_ramp_plan on xz { ramp = polygon([[c - 0.3, -1.05], [c - 1.7, -1.65], [c - 1.7, -1.04], [c - 0.3, -1.04]]) }
+  back_ramp = cut(back_ramp_plan, depth: 2, from: -3.7)
+  // Two low bumps that drop into the opening when it is locked, to keep it from turning back.
+  sketch bump_plan on xy { bump = rect(1.6, 3.2, center: [c - 8.4, 0], corner: 0.5) + rect(1.6, 3.2, center: [c + 8.4, 0], corner: 0.5) }
+  bumps = extrude(bump_plan, 0.3, down: true)
+  frame turn = place(origin: [c, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  // Side walls, the stop at the end of the slide, and the blocks that hold the fingers.
+  sketch wall_plan on xy(1) {
+    one = rect(8.8, 4, center: [4.4, 5.5]) + rect(10, 1.9, center: [19, 4.45]) + rect(2, 4, center: [25, 5.5])
+    walls = (one + mirror(one, across: x) + rect(6.5, 9, center: [20.65, 0])) & rect(length, 15, center: [c, 0], corner: 1.5)
+  }
+  walls = extrude(wall_plan, 3.4)
+  // Four overhanging lips. The holder's teeth drop in between them, then slide 5 mm to sit underneath.
+  sketch lip_plan on yz(4) {
+    one = polygon([[2.3, 4.4], [2.3, 3.98], [3.5, 2.78], [4.2, 2.78], [4.2, 4.4]])
+    lips = one + mirror(one, across: y)
+  }
+  lips = extrude(lip_plan, 4.6)
+  far_lips = repeat(lips, count: 2, by: [10, 0, 0])
+  // The spring fingers. Its hook is pushed aside as a tooth slides past, then snaps in behind it, so that the holder can't slide back.
+  // why: they lie flat on the print bed, so that they bend along the layers.
+  sketch finger_plan on xy {
+    one = rect(12.4, 1.4, center: [18.2, 6.4])
+    fingers = one + mirror(one, across: x)
+  }
+  fingers = extrude(finger_plan, 4.4)
+  // The hook on each finger floats 0.4 above the floor, so that the finger is free to bend.
+  sketch hook_plan on xy(2.2) {
+    one = polygon([[12.3, 6.5], [12.3, 3.5], [13.45, 2.6], [13.9, 2.6], [13.6, 3.5], [13.6, 6.5]])
+    hooks = one + mirror(one, across: x)
+  }
+  hooks = extrude(hook_plan, 2.2)
+  frame print_bed = place(origin: [c, 0, 4.4], z: [0, 0, 1])
+  frame slide = place(origin: [c, 0, 4.4], z: [1, 0, 0], x: [0, 1, 0])
+}
