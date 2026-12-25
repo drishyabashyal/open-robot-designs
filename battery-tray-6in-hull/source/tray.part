@@ -1,0 +1,143 @@
+partdown 2
+part "Battery tray" {
+  material "PETG"
+  color "#e8743b"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length: length = 210 in 160..225 "Tray length"
+  param bore_d: length = 150 in 100..200 "Hull inside diameter"
+  param gap: length = 1 in 0.75..3 "Gap to the hull wall"
+  param screw_circle: length = 142 in 90..190 "Flange screw circle"
+  param screw_d: length = 3.4 in 3.2..4 "M3 clearance holes"
+  param ear_t: length = 8 in 5..9 "Ear thickness"
+  param strap_w: length = 28 in 15..35 "Strap slot length"
+  param strap_x: length = 80 in 70..88 "Strap slot spacing, side to side"
+  param alarm_w: length = 27 in 24..46 "Alarm holder, inside width"
+  param alarm_t: length = 15 in 10..20 "Alarm holder, inside depth"
+
+  let r = bore_d / 2 - gap
+  let low = -44
+  let deck_top = low + 5
+  let rail_top = deck_top + 12
+
+  // The floor reaches the hull wall on both sides, so the wall carries the battery
+  sketch floor_plan on xz(-length) {
+    disc = circle(r: r)
+    band = rect(200, 5, center: [0, low + 2.5])
+    outline = disc & band
+  }
+  floor = extrude(floor_plan, length)
+
+  // Low rails stop the battery sliding sideways and stiffen the floor
+  sketch rail_plan on xz(-length) {
+    rail = rect(3, 17, center: [51.5, low + 8.5])
+    outline = rail + mirror(rail, across: y)
+  }
+  rails = extrude(rail_plan, length)
+
+  // Horseshoe that bolts to the flange, open in the middle for cables
+  sketch ear_plan on xz(-ear_t) {
+    ring_out = circle(r: r)
+    ring_in = circle(r: r - 14)
+    zone = rect(200, 57, center: [0, low + 28.5])
+    lip = rect(106, 17, center: [0, low + 8.5])
+    horseshoe = round((ring_out - ring_in) & zone, 2)
+    base = circle(r: r) & rect(200, 10, center: [0, low + 5])
+    // why: two holes straight across from each other on the maker's 142 mm circle
+    holes = repeat(circle(d: screw_d), at: [[-screw_circle / 2, 0], [screw_circle / 2, 0]])
+    outline = horseshoe + base + lip - holes
+  }
+  ears = extrude(ear_plan, ear_t)
+
+  // Fins brace the ears against the battery's push and pull
+  sketch fin_plan on xz(-60) {
+    fin_out = circle(r: r)
+    fin_in = circle(r: r - 14)
+    low_zone = rect(200, 40.6, center: [0, low + 20.3])
+    // why: above the floor's side, only the inner half rises, so the screw head and hex key stay clear
+    high_disc = circle(r: r - 6.3)
+    high_zone = rect(200, 57, center: [0, low + 28.5])
+    outline = ((fin_out - fin_in) & low_zone) + ((high_disc - fin_in) & high_zone)
+  }
+  fins = extrude(fin_plan, 60 - ear_t)
+  sketch slope_plan on yz { outline = polygon([[ear_t + 8, 13], [60, rail_top], [60, 25], [ear_t + 8, 25]]) }
+  slope = cut(slope_plan)
+
+  // End lip stops the battery sliding off the far end
+  sketch end_plan on xz(-length) { outline = rect(106, 17, center: [0, low + 8.5]) }
+  end_lip = extrude(end_plan, 5)
+
+  // Two ribs cradle a round pack, or carry a flat one, clear of the floor
+  sketch rib_plan on xz(-length) {
+    rib = rect(4, 12, center: [22, low + 6])
+    outline = rib + mirror(rib, across: y)
+  }
+  ribs = extrude(rib_plan, length)
+
+  // Holder for a plug-in voltage alarm, standing upright with its pins down, facing the clear end cap
+  // why: the user's alarm is 25 wide, 31 tall and 12 thick, plus 6 of pins. 1 mm of play each side, 3 mm for Velcro
+  let hold_x = alarm_w / 2 + 3
+  let hold_back = ear_t + alarm_t
+  // why: leaves 21 mm under the alarm for its pins, the balance plug and the bend in the wires
+  let seat = deck_top + 21
+  // Side walls stop the alarm shifting sideways
+  sketch side_plan on xy(low) {
+    side = rect(3, hold_back + 3 - (ear_t - 3), center: [hold_x - 1.5, (hold_back + 3 + ear_t - 3) / 2])
+    outline = side + mirror(side, across: y)
+  }
+  alarm_sides = extrude(side_plan, seat + 12 - low)
+
+  // Ledge under the unused end of the pin row. The plug starts at the other end
+  sketch ledge_plan on xy(low) {
+    outline = rect(hold_x - 8.5, hold_back + 3 - (ear_t - 3), center: [(hold_x + 8.5) / 2, (hold_back + 3 + ear_t - 3) / 2])
+  }
+  alarm_ledge = extrude(ledge_plan, seat - low)
+  sketch pin_slot_plan on xy(seat) { outline = rect(alarm_w / 2 - 8, 6, center: [(alarm_w / 2 + 8) / 2, hold_back - 7]) }
+  pin_slot = cut(pin_slot_plan, depth: 9)
+
+  // Shelf under the front edge, clear of the pins and plug
+  sketch shelf_plan on xy(seat - 3) {
+    outline = rect(2 * hold_x, 7, center: [0, ear_t + 0.5])
+  }
+  alarm_shelf = extrude(shelf_plan, 3)
+
+  // Small tabs stop it tipping forward, below the display
+  sketch tab_plan on xy(seat - 3) {
+    tab = rect(hold_x - 8.5, 3, center: [(hold_x + 8.5) / 2, ear_t - 1.5])
+    outline = tab + mirror(tab, across: y)
+  }
+  alarm_tabs = extrude(tab_plan, 6.5)
+
+  // Back wall takes a patch of sticky Velcro, with slots for a small zip tie
+  sketch alarm_back_plan on xz(-(hold_back + 3)) {
+    wall = rect(2 * hold_x + 4, 28, center: [0, seat + 14])
+    tie = rect(2.5, 5, center: [hold_x - 0.5, seat + 22.5])
+    outline = wall - tie - mirror(tie, across: y)
+  }
+  alarm_back = extrude(alarm_back_plan, 3)
+
+  frame alarm_seat = place(origin: [0, hold_back - 2, seat], z: [0, 0, 1], x: [1, 0, 0])
+
+  // Four rows of slots, so two straps suit most battery lengths
+  sketch slot_plan on xy(low) {
+    outline = repeat(rect(5, strap_w, corner: 2), at: grid(center: [0, length / 2], count: [2, 4], step: [strap_x, 45]))
+  }
+  strap_slots = cut(slot_plan)
+
+  // Openings under the battery for airflow and zip ties
+  sketch vent_plan on xy(low) {
+    outline = repeat(rect(28, 24, corner: 6), at: row(from: [0, length / 2 - 45], to: [0, length / 2 + 45], count: 3))
+  }
+  vents = cut(vent_plan)
+
+  // Rounds the slot edges that the straps rub on
+  slot_edges = chamfer(edges(strap_slots.walls, floor), 0.8)
+
+  // Prints flat on its floor
+  frame print_bed = place(floor.bottom, at: [0, 105])
+  frame flange_face = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_right = place(origin: [screw_circle / 2, ear_t, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame screw_left = place(origin: [-screw_circle / 2, ear_t, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

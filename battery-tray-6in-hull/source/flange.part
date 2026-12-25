@@ -1,0 +1,19 @@
+partdown 2
+part "O-ring flange, 6 inch" {
+  material "6061-T6"
+  color "#3d6f9e"
+  bought
+  designation "Blue Robotics BR-102201"
+  // rough: main sizes and the eight M3 holes match the maker's model. Seals, end cap screws and small details are left out
+  sketch piston_plan on xz { outline = circle(d: 156.4) - circle(d: 145) }
+  piston = extrude(piston_plan, 30)
+  sketch rim_plan on xz(30) { outline = circle(d: 165.4) - circle(d: 145) }
+  rim = extrude(rim_plan, 6)
+  sketch boss_plan on xz {
+    boss = rect(12, 13, center: [73.5, 0], corner: 2) & circle(d: 156)
+    outline = spin(boss, count: 8)
+  }
+  bosses = extrude(boss_plan, 5.5)
+  taps = hole(bosses.back, at: ring(center: [0, 0], d: 142, count: 8), thread: "M3")
+  frame inner = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

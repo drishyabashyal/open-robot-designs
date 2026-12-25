@@ -1,0 +1,17 @@
+partdown 2
+part "Plug-in voltage alarm" {
+  mass 12 g
+  color "#23252b"
+  bought
+  // rough: overall size is the user's measurement. The display, buzzers and pins are scaled from the user's photos
+  sketch body_plan on yz(-12.5) { outline = polygon([[0, 0], [0, 31], [-12, 31], [-12, 3], [-9, 0]]) }
+  body = extrude(body_plan, 25)
+  sketch display_plan on xz(12) { outline = rect(22.5, 14, center: [0, 11]) }
+  display = extrude(display_plan, 0.4)
+  sketch buzzer_plan on xz(12) { outline = circle(d: 11, center: [-6, 24.8]) + circle(d: 11, center: [6, 24.8]) }
+  buzzers = extrude(buzzer_plan, 0.3)
+  sketch pin_plan on xy { outline = repeat(rect(0.64, 0.64), at: row(from: [-10.16, -5], to: [10.16, -5], count: 9)) }
+  pins = extrude(pin_plan, 6, down: true)
+  color display.end "#d8322a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

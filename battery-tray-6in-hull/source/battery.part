@@ -1,0 +1,11 @@
+partdown 2
+part "Example battery" {
+  mass 1152 g
+  color "#2d5fb0"
+  bought
+  // rough: stand-in for a 14.8 V 18 Ah round pack. The user's own battery is unknown
+  sketch pack_plan on xz(-178) { outline = circle(d: 74.2, center: [0, -0.7]) }
+  pack = extrude(pack_plan, 146)
+  soft = fillet(edges(pack.start + pack.end, pack.sides), 3)
+  frame center = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

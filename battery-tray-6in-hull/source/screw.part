@@ -1,0 +1,14 @@
+partdown 2
+part "M3 x 12 socket head screw" {
+  material "304 stainless"
+  color "#c9ccd1"
+  bought
+  designation "ISO 4762 M3 x 12"
+  sketch head_plan on xy { outline = circle(d: 5.5) }
+  head = extrude(head_plan, 3)
+  sketch shank_plan on xy { outline = circle(d: 3) }
+  shank = extrude(shank_plan, 12, down: true)
+  sketch key_plan on head.top { outline = ngon(6, across: 2.5) }
+  key = cut(key_plan, depth: 1.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

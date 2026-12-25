@@ -1,0 +1,22 @@
+partdown 2
+assembly "Battery tray for 6-inch hull" {
+  use tray = part("tray.part")
+  use flange = part("flange.part")
+  use screw_a = part("screw.part")
+  use screw_b = part("screw.part")
+  use battery = part("battery.part")
+  use strap_a = part("strap.part")
+  use strap_b = part("strap.part")
+  use alarm = part("alarm.part")
+  joint on_flange = fixed(tray.flange_face, flange.inner)
+  joint right_screw = fixed(tray.screw_right, screw_a.seat)
+  joint left_screw = fixed(tray.screw_left, screw_b.seat)
+  fit threads_a = threaded(screw_a, flange)
+  fit threads_b = threaded(screw_b, flange)
+  joint alarm_place = fixed(tray.alarm_seat, alarm.seat, same_way: true)
+  joint pack = fixed(tray.center, battery.center, same_way: true)
+  frame row_1 = place(origin: [0, 82.5, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame row_2 = place(origin: [0, 127.5, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint first_strap = fixed(row_1, strap_a.center, same_way: true)
+  joint second_strap = fixed(row_2, strap_b.center, same_way: true)
+}
