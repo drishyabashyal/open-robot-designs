@@ -1,0 +1,9 @@
+partdown 2
+part "40 header pins" {
+  material "360 brass"
+  color "#d8b45a"
+  bought
+  sketch pin_plan on xy(-1.5) { pins = repeat(rect(0.64, 0.64), at: grid(center: [45.5, 2.25], count: [2, 20], step: [2.54, 2.54])) }
+  pins = extrude(pin_plan, 11)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

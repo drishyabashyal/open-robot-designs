@@ -1,0 +1,13 @@
+partdown 2
+part "Orin Nano module" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2f7a55"
+  bought
+  // 69.6 x 45 mm SO-DIMM module
+  sketch plan on xy(4.4) { outline = rect(69.6, 45, center: [-4.5, 13.5], corner: 0.8) }
+  module = extrude(plan, 1.2)
+  // microSD socket under the rear edge
+  sketch sd_plan on module.bottom { sd = rect(14, 14, center: [-14, -28]) }
+  sd = extrude(sd_plan, 1.8)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

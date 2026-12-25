@@ -1,0 +1,29 @@
+partdown 2
+part "Metal ports" {
+  material "304 stainless"
+  color "#b9bec4"
+  mass 35 g
+  bought
+  // rough: places are read from an open case that fits this kit, sizes are the connectors' usual ones
+  sketch dp_plan on xy(1) { dp = rect(16.5, 17, center: [-27, -36.75]) }
+  dp = extrude(dp_plan, 6.8)
+  sketch usb_plan on xy(1) { usb_a = rect(14.6, 17.5, center: [-7.3, -36.5])
+    usb_b = rect(14.6, 17.5, center: [9.8, -36.5]) }
+  usb = extrude(usb_plan, 16.7)
+  sketch lan_plan on xy(1) { lan = rect(16, 21, center: [27, -34.75]) }
+  lan = extrude(lan_plan, 13.4)
+  sketch usbc_plan on xy(1) { usbc = rect(9, 8, center: [42, -41.25]) }
+  usbc = extrude(usbc_plan, 3.2)
+  // Openings, so each port reads as itself
+  sketch usb_mouths_plan on xz(45.25) { mouths = repeat(rect(13.2, 5.8), at: [[-7.3, 5.2], [-7.3, 13.3], [9.8, 5.2], [9.8, 13.3]]) }
+  usb_mouths = cut(usb_mouths_plan, depth: 12)
+  sketch usb_tongues_plan on xz(35) { tongues = repeat(rect(11.4, 1.9), at: [[-7.3, 6], [-7.3, 14.1], [9.8, 6], [9.8, 14.1]]) }
+  usb_tongues = extrude(usb_tongues_plan, 9)
+  sketch dp_mouth_plan on xz(45.25) { mouth = polygon([[-35, 2.4], [-20.6, 2.4], [-19, 4], [-19, 6.8], [-35, 6.8]]) }
+  dp_mouth = cut(dp_mouth_plan, depth: 10)
+  sketch lan_mouth_plan on xz(45.25) { mouth = rect(11.8, 8.2, center: [27, 7]) + rect(6, 3, center: [27, 11.5]) }
+  lan_mouth = cut(lan_mouth_plan, depth: 12)
+  sketch usbc_mouth_plan on xz(45.25) { mouth = slot(from: [39.2, 2.6], to: [44.8, 2.6], width: 2.5) }
+  usbc_mouth = cut(usbc_mouth_plan, depth: 6.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Fan" {
+  material "ABS"
+  color "#16181a"
+  bought
+  // rough: blade count and pitch are illustrative
+  sketch hub_plan on xy(2.5) { hub = circle(d: 21) }
+  hub = extrude(hub_plan, 11)
+  hub_rim = fillet(edges(hub.top, hub.sides), 1)
+  sketch low on xy(5) { blade = turn(rect(9.5, 1.2, center: [13.6, 0]), 0 deg) }
+  sketch mid on xy(8.5) { blade = turn(rect(9.5, 1.2, center: [13.6, 0]), 14 deg) }
+  sketch high on xy(12) { blade = turn(rect(9.5, 1.2, center: [13.6, 0]), 28 deg) }
+  blade = loft([low, mid, high])
+  blades = spin(blade, count: 9, about: z)
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

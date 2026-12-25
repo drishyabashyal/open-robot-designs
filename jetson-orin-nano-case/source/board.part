@@ -1,0 +1,23 @@
+partdown 2
+part "Carrier board" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1d4d38"
+  bought
+  // 100 x 79 x 1.57 from the carrier board spec
+  sketch plan on xy(-0.57) { outline = rect(100, 79, center: [0, -3.9], corner: 2) }
+  board = extrude(plan, 1.57)
+  // Holes on 86 x 58 centers
+  holes = hole(board.top, at: [[-46, -26.75], [40, -26.75], [-46, 31.25], [40, 31.25]], d: 3.2)
+  // rough: the socket's size is typical, its place is read off the module
+  sketch socket_plan on board.top { socket = rect(72, 5, center: [-4.5, -10.5]) }
+  socket = extrude(socket_plan, 5.2)
+  // The module's edge plugs in here
+  sketch notch_plan on xy(5.7) { notch = rect(69.8, 3, center: [-4.5, -7.6]) }
+  notch = cut(notch_plan, depth: 1.4)
+  // The header's pins pass through
+  sketch pin_holes_plan on board.top { squares = repeat(rect(0.8, 0.8), at: grid(center: [45.5, 2.25], count: [2, 20], step: [2.54, 2.54])) }
+  pin_holes = cut(pin_holes_plan, depth: 1.57)
+  // The four screws that hold the board on the tray's posts
+  frame screw_seats = axis(holes, at: board.top)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

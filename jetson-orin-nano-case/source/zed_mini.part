@@ -1,0 +1,16 @@
+partdown 2
+part "ZED Mini camera" {
+  material "Aluminum 6061" (density: 0.001116 g/mm3)
+  color "#1f2124"
+  bought
+  // Sizes from Stereolabs' own model: 125.2 x 26.6 mm body, lens tubes 30.25 mm deep overall, 63 mm apart
+  sketch body_plan on xz(-111.75) { outline = rect(125.2, 26.6, center: [2.75, -9.99], corner: 4.5) }
+  body = extrude(body_plan, 14.42, down: true)
+  sketch lens_plan on xz(-126) { lenses = repeat(circle(d: 19), at: [[-19.96, -9.99], [43.04, -9.99]]) }
+  lenses = extrude(lens_plan, 16, down: true)
+  sketch groove_plan on xy(-9.99 + 13.3) { top = rect(58.7, 3.6, center: [2.75, 118.19]) }
+  groove_top = cut(groove_plan, depth: 1.75)
+  sketch groove_under_plan on xy(-9.99 - 13.3 + 1.75) { under = rect(58.7, 3.6, center: [2.75, 118.19]) }
+  groove_under = cut(groove_under_plan, depth: 1.75)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

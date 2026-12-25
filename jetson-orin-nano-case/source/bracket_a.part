@@ -1,0 +1,9 @@
+partdown 2
+part "ZED Mini bracket A" {
+  material "PETG"
+  color "#c98a4b"
+  made by print(walls: 4, infill: 40)
+  // Your bracket, unchanged. Only its place has moved
+  body = import("bracket_a.stl", origin: place(origin: [0, -9.9926, 323], z: [0, -1, 0], x: [1, 0, 0]))
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

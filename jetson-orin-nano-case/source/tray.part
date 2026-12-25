@@ -1,0 +1,35 @@
+partdown 2
+part "Your tray, with cover mounts" {
+  material "PETG"
+  color "#8a98a6"
+  made by print(walls: 4, infill: 40)
+  // Your file, turned so its flat side faces up. The rounded end is 42.7 mm longer than in V1.1, so the ZED Mini reaches the clear end cap
+  body = import("tray.stl", origin: place(origin: [0, -9.9926, 323], z: [0, -1, 0], x: [1, 0, 0]))
+  // Four posts carry the Jetson's board, with its plastic base taken off
+  // why: 4.33 tall keeps the board where the base held it, just over the tallest part underneath (4.30)
+  // why: the Jetson sits right behind the camera, so the back half of this section stays free
+  let fwd = 42.74
+  param post_d: length = 7.5 in 7..9 "Jetson post diameter"
+  let jetson_holes = [[-46, -26.75 + fwd], [40, -26.75 + fwd], [-46, 31.25 + fwd], [40, 31.25 + fwd]]
+  let post_top = -0.57
+  sketch post_plan on xy(-5.4) { posts = repeat(circle(d: post_d), at: jetson_holes) }
+  jetson_posts = extrude(post_plan, post_top + 5.4)
+  // why: 4.6 deep leaves a skin over the pocket on the other side
+  param insert_d: length = 4 in 3.8..4.6 "Hole for an M3 heat-set insert"
+  sketch insert_plan on xy(-4.9) { inserts = repeat(circle(d: insert_d), at: [[-59.5, -41 + fwd], [59.5, -41 + fwd], [-59.5, 38 + fwd], [59.5, 20 + fwd]]) }
+  inserts = cut(insert_plan, depth: 4.6)
+  sketch post_hole_plan on xy(post_top) { post_holes = repeat(circle(d: insert_d), at: jetson_holes) }
+  post_inserts = cut(post_hole_plan, depth: 6.9)
+  // why: one of your holes ends up under the Jetson. This recess sinks an M3 head or nut below the flat face
+  sketch recess_plan on xy(post_top) { recesses = circle(d: 6.6, center: [31.91, 34.81]) }
+  recesses = cut(recess_plan, depth: 3.2 + 4.33)
+  // why: the tube's bore can be as small as 149.5 mm, and the tray was 149.4 wide. This takes about 0.5 mm off each long edge
+  sketch trim_plan on xz(99.6) { outside = rect(170, 60, center: [0, -10])
+    inside = circle(d: 148.4, center: [0, -9.9926])
+    ring = outside - inside }
+  hull_trim = cut(trim_plan, depth: 215)
+  // Standing on its straight end needs the least support
+  frame print_bed = place(body.front, at: [0, 0])
+  frame jetson_seat = place(origin: [0, fwd, 0], z: [0, 0, 1])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

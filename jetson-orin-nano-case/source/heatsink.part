@@ -1,0 +1,28 @@
+partdown 2
+part "Heatsink" {
+  material "6061-T6"
+  color "#4a4f55"
+  bought
+  // rough: outline and fin pitch are scaled from a cutaway picture. Its top, 34.77 above the feet, is NVIDIA's figure
+  param top: length = 29.87 in 27..32 "Top of the heatsink"
+  param left: length = -38 in -42..-34 "Left end"
+  param right: length = 28 in 26..34 "Right end"
+  param front: length = -4.5 in -8..-2 "Front face"
+  param rear: length = 35.5 in 33..42 "Rear face"
+  let cx = (left + right) / 2
+  let cy = (front + rear) / 2
+  // Spreader plate on the module
+  sketch plate_plan on xy(5.6) { plate = rect(68, 43, center: [-4.5, 14], corner: 1.5) }
+  plate = extrude(plate_plan, 5.2)
+  sketch base_plan on plate.top { base = rect(right - left, rear - front, center: [cx, cy], corner: 1) }
+  base = extrude(base_plan, 3)
+  // Fins run left to right, so the air leaves at both ends
+  let pitch = (rear - front - 1) / 16
+  sketch fin_plan on base.top { fins = repeat(rect(right - left, 1, center: [cx, front + 0.5]), at: row(from: [0, 0], to: [0, 16 * pitch], count: 17)) }
+  fins = extrude(fin_plan, top - 13.8)
+  // Round well for the fan
+  sketch well_plan on xy(top) { well = circle(d: 38.4, center: [-2, 15.5]) }
+  well = cut(well_plan, depth: top - 15.2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame fan_axis = place(origin: [-2, 15.5, 15.2], z: [0, 0, 1])
+}

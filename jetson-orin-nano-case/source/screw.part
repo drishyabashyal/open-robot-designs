@@ -1,0 +1,16 @@
+partdown 2
+part "M3 x 6 screw" {
+  material "304 stainless"
+  color "#c4c9ce"
+  bought
+  designation "ISO 7380 M3 x 6"
+  // The point stands 0.4 clear of the floor of the insert hole
+  sketch head_plan on xy { head = circle(d: 5.7) }
+  head = extrude(head_plan, 1.65)
+  dome = fillet(edges(head.top, head.sides), 1)
+  sketch shank_plan on xy { shank = circle(d: 2.9) }
+  shank = extrude(shank_plan, 6, down: true)
+  sketch drive_plan on head.top { key = ngon(6, across: 2) }
+  drive = cut(drive_plan, depth: 1)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

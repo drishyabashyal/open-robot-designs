@@ -1,0 +1,22 @@
+partdown 2
+part "Power jack and sockets" {
+  material "ABS"
+  color "#1b1c1e"
+  bought
+  sketch jack_plan on xy(1) { jack = rect(9, 14, center: [-43.9, -38.25]) }
+  jack = extrude(jack_plan, 11)
+  sketch mouth on xz(45.25) { mouth = circle(d: 6.4, center: [-43.9, 7.5]) }
+  jack_mouth = cut(mouth, depth: 9)
+  sketch pin on xz(37) { pin = circle(d: 2.5, center: [-43.9, 7.5]) }
+  jack_pin = extrude(pin, 7)
+  // rough: the 40-pin header stands along the right edge; its exact offset is not published
+  sketch header_plan on xy(1) { header = rect(5, 50.8, center: [45.5, 2.25]) }
+  header = extrude(header_plan, 2.5)
+  // Two camera connectors along the left edge
+  sketch cam_plan on xy(1) { cams = repeat(rect(4.5, 14), at: [[-46.5, -17], [-46.5, 3]]) }
+  cams = extrude(cam_plan, 2.4)
+  // The header's pins pass through
+  sketch pin_holes_plan on header.top { squares = repeat(rect(0.8, 0.8), at: grid(center: [45.5, 2.25], count: [2, 20], step: [2.54, 2.54])) }
+  pin_holes = cut(pin_holes_plan, depth: 2.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

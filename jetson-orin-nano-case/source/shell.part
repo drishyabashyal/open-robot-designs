@@ -1,0 +1,96 @@
+partdown 2
+part "Jetson cover" {
+  material "PETG"
+  color "#e7e4dc"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param wall: length = 1.6 in 1.2..3 "Side wall thickness"
+  param front_wall: length = 1.2 in 1..2 "Wall in front of the ports"
+  param top_t: length = 2.4 in 1.2..3 "Top thickness"
+  param gap: length = 0.25 in 0.1..0.6 "Gap around the kit, each side"
+  // why: NVIDIA's own height varies by 1.09 mm, so less than this could press on the fan
+  param fan_gap: length = 1.2 in 1.1..4 "Space above the heatsink"
+  param slot_w: length = 3 in 2..4 "Vent slot width, narrower than a finger"
+  param hex: length = 4 in 3..5 "Grille hole size"
+  param bar: length = 1.6 in 1..2.5 "Width of the grille bars"
+  param gpio_w: length = 7.4 in 5.6..8 "GPIO slot width, narrower than a finger"
+  param gpio_z: length = 11 in 10.6..14 "Height of the step around the GPIO pins"
+  let z0 = -4.9
+  let z1 = 29.87 + fan_gap + top_t
+  let ix = 51.5 + gap
+  let iy = 45.25 + gap
+  let hx = ix + wall
+  let hf = iy + front_wall
+  let hb = iy + wall
+  // Four ears take the M3 screws that hold the cover on the tray
+  let ears = [[-59.5, -41], [59.5, -41], [-59.5, 38], [59.5, 20]]
+  sketch plan on xy(z0) { outline = rect(2 * hx, hf + hb, center: [0, (hb - hf) / 2], corner: 4) }
+  cover = extrude(plan, z1 - z0)
+  top_edge = chamfer(edges(cover.top, cover.sides), 1)
+  sketch ear_plan on xy(z0) { pads = repeat(circle(d: 9.5), at: ears)
+    l1 = rect(8, 9.5, center: [-55.5, -41])
+    r1 = rect(8, 9.5, center: [55.5, -41])
+    l2 = rect(8, 9.5, center: [-55.5, 38])
+    r2 = rect(8, 9.5, center: [55.5, 20])
+    joined = pads + l1 + r1 + l2 + r2 }
+  ear = extrude(ear_plan, 3)
+  sketch room_plan on xy(z1 - top_t) { room = rect(2 * ix, 2 * iy, corner: 2) }
+  room = cut(room_plan, depth: z1 - z0 - top_t)
+  // Sloped webs let the ears print without supports. Each has a well for the screw's head
+  let zt = z0 + 3.2 + 64.25 - hx
+  let slope = formula(is: polygon([[hx - 1, z0 + 2.9], [64.25, z0 + 2.9], [64.25, z0 + 3.2], [hx, zt], [hx - 1, zt]]))
+  sketch web_1 on xz(36.25) { r = slope()
+    l = mirror(slope(), across: y) }
+  webs_1 = extrude(web_1, 9.5)
+  sketch web_2 on xz(-42.75) { l = mirror(slope(), across: y) }
+  webs_2 = extrude(web_2, 9.5)
+  sketch web_3 on xz(-24.75) { r = slope() }
+  webs_3 = extrude(web_3, 9.5)
+  sketch well_plan on xy(zt + 1) { wells = repeat(circle(d: 6.6), at: ears) }
+  wells = cut(well_plan, depth: zt + 1 - z0 - 3)
+  ear_drills = hole(wells.floor, at: ears, d: 3.4)
+  // Fan grille: hexagons that a fingertip can't enter
+  sketch grille_plan on xy(z1) { field = rect(68, 42, center: [-5, 15.5], corner: 4)
+    holes = repeat(ngon(6, across: hex), at: spread(field, step: hex + bar, margin: hex * 0.6, stagger: true)) }
+  grille = cut(grille_plan, depth: top_t)
+  // One window for each port, with room for the plug's grip but not for a finger
+  // why: a bar between each pair of ports carries the strip below them while it prints upside down
+  sketch port_plan on xz(hf + 1) { jack = rect(11, 12.6, center: [-43.9, 7], corner: 1)
+    dp = rect(19.8, 10, center: [-27, 4.6], corner: 1)
+    usb_a = rect(15.8, 18, center: [-7.45, 9.6], corner: 0.8)
+    usb_b = rect(15.2, 18, center: [9.65, 9.6], corner: 0.8)
+    lan = rect(16.45, 14.7, center: [27.075, 7.95], corner: 0.8)
+    usbc = rect(11.6, 7.3, center: [42, 2.75], corner: 1.5) }
+  port_windows = cut(port_plan, depth: front_wall + 1.2)
+  // Two ribs beside the heatsink stiffen the grille, so a push on it doesn't reach the fan
+  sketch rib_plan on xy(z1 - top_t - 9) { front_rib = rect(2 * ix + 1, 1.8, center: [0, -9.5])
+    rear_rib = rect(2 * ix + 1, 1.8, center: [0, 40]) }
+  ribs = extrude(rib_plan, 9.2)
+  // A stop over the USB ports, so the board can't bend upward when a plug is pulled
+  sketch usb_rest_plan on xy(18.9) { rest = rect(30, 2.4, center: [1.2, -iy + 1]) }
+  usb_rest = extrude(usb_rest_plan, z1 - top_t - 18.9 + 0.2)
+  // Exhaust slots. The fins blow left and right, so both sides are open there. Single jumper wires fit through too
+  let low = 11
+  let high = z1 - 5
+  sketch left_vents_plan on yz(-ix + 1) { vents = repeat(slot(from: [0, low], to: [0, high], width: slot_w), at: row(from: [-32, 0], to: [38, 0], count: 15)) }
+  left_vents = cut(left_vents_plan, depth: 4)
+  // GPIO step: the cover drops down beside the 40 pins, and only a slot over them is open
+  // why: ribbon and jumper plugs push straight on from above, but the slot is too narrow for a finger
+  let step_y = 2.25
+  sketch step_block_plan on xy(gpio_z - 1.6) { block = rect(hx - 40.2, 65.7, center: [(hx + 40.2) / 2, step_y]) }
+  step_block = extrude(step_block_plan, z1 - gpio_z + 1.6)
+  sketch step_plan on xy(z1 + 1) { step = rect(20, 62.5, center: [51.8, step_y]) }
+  gpio_step = cut(step_plan, depth: z1 + 1 - gpio_z)
+  sketch gpio_plan on xy(gpio_z + 1) { opening = rect(gpio_w, 59.5, center: [45.5, step_y], corner: 1) }
+  gpio_slot = cut(gpio_plan, depth: 3)
+  sketch right_vents_plan on yz(hx + 1) { vents = repeat(slot(from: [0, 14.5], to: [0, high], width: slot_w), at: row(from: [-27, 0], to: [33, 0], count: 13)) }
+  right_vents = cut(right_vents_plan, depth: hx + 1 - 37)
+  sketch rear_vents_plan on xz(-iy + 1) { vents = repeat(slot(from: [0, low], to: [0, high], width: slot_w), at: row(from: [-42.5, 0], to: [42.5, 0], count: 18)) }
+  rear_vents = cut(rear_vents_plan, depth: 4)
+  // Two camera ribbons
+  sketch ribbon_plan on yz(-ix + 1) { ribbons = repeat(rect(15, 2.6, corner: 1), at: [[-17, 3], [3, 3]]) }
+  ribbon_slots = cut(ribbon_plan, depth: 4)
+  frame screw_seats = axis(ear_drills, at: wells.floor)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(cover.top, at: [0, 0])
+}
