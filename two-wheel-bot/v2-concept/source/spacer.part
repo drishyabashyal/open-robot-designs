@@ -1,0 +1,13 @@
+partdown 3
+part "Bearing spacer" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 4, infill: 100)
+  or made by turn, material "360 brass"
+  param height = 1 mm in 0.5..5 mm "Height"
+  // Touches the bearing's inner ring only.
+  sketch plan on xy { outline = circle(d: 5.2 mm) - circle(d: 3.2 mm) }
+  ring = extrude(plan, height)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

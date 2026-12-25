@@ -1,0 +1,18 @@
+partdown 3
+part "Screw" {
+  bought
+  designation "ISO 4762 M{d:mm} x {length:mm}"
+  material "Steel, black oxide" (density: 7850 kg/m3)
+  color "#34373c"
+  param d = 3 mm in 2..5 mm "Thread"
+  param length = 8 mm in 4..40 mm "Length"
+  param head_d = 5.5 mm in 3..9 mm "Head"
+  param head_h = 3 mm in 1..5 mm "Head height"
+  sketch head_plan on xy { head = circle(d: head_d) }
+  head = extrude(head_plan, head_h)
+  sketch key_plan on head.top { key = ngon(6, across: d * 0.8) }
+  key = cut(key_plan, depth: head_h / 2)
+  sketch shank_plan on xy { shank = circle(d: d - 0.05 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

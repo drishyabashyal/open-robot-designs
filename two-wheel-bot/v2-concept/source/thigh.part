@@ -1,0 +1,40 @@
+partdown 3
+part "Thigh" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  // why: the horn only pushes this one way, toward the crouch, so the leg can spring open ahead of it.
+  sketch plan on yz(65 mm) { outline = polygon([[-2.15 mm, 13.98 mm], [-0.92 mm, 14.81 mm], [-0.26 mm, 15.54 mm], [0.43 mm, 16.85 mm], [0.66 mm, 17.81 mm], [1.26 mm, 32.91 mm], [1.63 mm, 33.99 mm], [2.71 mm, 34.75 mm], [4.31 mm, 34.73 mm], [8.81 mm, 33.87 mm], [11.74 mm, 32.88 mm], [12.51 mm, 31.81 mm], [12.51 mm, 30.67 mm], [11.89 mm, 29.12 mm], [11 mm, 27.61 mm], [10.38 mm, 25.44 mm], [6.76 mm, 16.48 mm], [6.55 mm, 14.97 mm], [6.81 mm, 13.48 mm], [7.82 mm, 11.74 mm], [10.71 mm, 9.01 mm], [13.14 mm, 5.83 mm], [14.29 mm, 5 mm], [24.31 mm, -0.26 mm], [29.52 mm, -0.81 mm], [31.43 mm, -0.59 mm], [33.13 mm, -0.64 mm], [34.05 mm, -1 mm], [34.69 mm, -1.76 mm], [34.86 mm, -3.07 mm], [34.12 mm, -7.8 mm], [32.84 mm, -12.09 mm], [30.99 mm, -16.74 mm], [30.96 mm, -18.21 mm], [31.19 mm, -19.16 mm], [31.88 mm, -20.51 mm], [49.23 mm, -44.74 mm], [50.12 mm, -46.42 mm], [50.62 mm, -48.11 mm], [50.75 mm, -50.5 mm], [50.34 mm, -52.57 mm], [48.63 mm, -56.07 mm], [47.49 mm, -60.34 mm], [46.74 mm, -61.47 mm], [45.58 mm, -62.46 mm], [44.01 mm, -63.11 mm], [42.25 mm, -63.21 mm], [41.64 mm, -63.1 mm], [39.68 mm, -62.18 mm], [39.21 mm, -61.77 mm], [38.42 mm, -60.79 mm], [36.51 mm, -57.26 mm], [29.13 mm, -49.74 mm], [28.35 mm, -47.6 mm], [26.8 mm, -45.46 mm], [24.7 mm, -43.86 mm], [22.56 mm, -43.03 mm], [-9.85 mm, -9.95 mm], [-11.73 mm, -7.63 mm], [-13.34 mm, -4.23 mm], [-13.93 mm, -1.3 mm], [-13.99 mm, 0.17 mm], [-13.76 mm, 2.56 mm], [-12.86 mm, 5.51 mm], [-10.92 mm, 8.74 mm], [-8.82 mm, 10.86 mm], [-7.63 mm, 11.73 mm], [-5.51 mm, 12.86 mm]]) }
+  arm = extrude(plan, 8 mm)
+  // Extra depth behind the horn pocket.
+  sketch pad_plan on yz(72 mm) { pad = polygon([[22.14 mm, -30.67 mm], [20.28 mm, -30.67 mm], [18.46 mm, -30.3 mm], [16.73 mm, -29.59 mm], [15.94 mm, -29.11 mm], [-8.25 mm, -10.05 mm], [-9.19 mm, -9.19 mm], [-10.05 mm, -8.25 mm], [-10.81 mm, -7.22 mm], [-11.46 mm, -6.13 mm], [-12.01 mm, -4.97 mm], [-12.44 mm, -3.77 mm], [-12.75 mm, -2.54 mm], [-12.94 mm, -1.27 mm], [-13 mm, 0], [-12.94 mm, 1.27 mm], [-12.75 mm, 2.54 mm], [-12.44 mm, 3.77 mm], [-12.01 mm, 4.97 mm], [-11.46 mm, 6.13 mm], [-10.81 mm, 7.22 mm], [-10.05 mm, 8.25 mm], [-9.19 mm, 9.19 mm], [-8.25 mm, 10.05 mm], [-7.22 mm, 10.81 mm], [-6.13 mm, 11.46 mm], [-4.97 mm, 12.01 mm], [-3.77 mm, 12.44 mm], [-2.54 mm, 12.75 mm], [-1.27 mm, 12.94 mm], [0, 13 mm], [1.27 mm, 12.94 mm], [2.54 mm, 12.75 mm], [3.77 mm, 12.44 mm], [4.97 mm, 12.01 mm], [6.13 mm, 11.46 mm], [7.22 mm, 10.81 mm], [8.25 mm, 10.05 mm], [9.19 mm, 9.19 mm], [10.05 mm, 8.25 mm], [29.11 mm, -15.94 mm], [29.99 mm, -17.58 mm], [30.53 mm, -19.36 mm], [30.67 mm, -20.28 mm], [30.67 mm, -22.14 mm], [30.53 mm, -23.07 mm], [29.99 mm, -24.85 mm], [29.59 mm, -25.69 mm], [29.11 mm, -26.49 mm], [27.93 mm, -27.93 mm], [26.49 mm, -29.11 mm], [24.85 mm, -29.99 mm], [23.97 mm, -30.3 mm]]) }
+  pad = extrude(pad_plan, 5 mm)
+  sketch boss_plan on yz(76 mm) { boss = circle(d: 16 mm) }
+  hip_boss = extrude(boss_plan, 3 mm)
+  sketch hip_tip_plan on yz(78 mm) { tip = circle(d: 5.2 mm) }
+  hip_tip = extrude(hip_tip_plan, 2 mm)
+  // A fan-shaped pocket: the horn turns freely in it, and pushes only on its rear wall.
+  sketch horn_plan on yz(69.3 mm) { fan = polygon([[10.31 mm, -24.41 mm], [9.6 mm, -23.93 mm], [9 mm, -23.33 mm], [-5.99 mm, -4.92 mm], [-6.44 mm, -4.31 mm], [-7.16 mm, -2.97 mm], [-7.6 mm, -1.51 mm], [-7.75 mm, 0], [-7.6 mm, 1.51 mm], [-7.16 mm, 2.97 mm], [-6.44 mm, 4.31 mm], [-5.48 mm, 5.48 mm], [-4.31 mm, 6.44 mm], [-2.97 mm, 7.16 mm], [-1.51 mm, 7.6 mm], [0, 7.75 mm], [1.51 mm, 7.6 mm], [2.97 mm, 7.16 mm], [24.6 mm, -4.37 mm], [25.63 mm, -5.13 mm], [26.17 mm, -5.79 mm], [26.57 mm, -6.54 mm], [26.82 mm, -7.36 mm], [26.88 mm, -8.63 mm], [26.72 mm, -9.47 mm], [25.94 mm, -11.43 mm], [25.03 mm, -13.32 mm], [23.74 mm, -15.49 mm], [22.27 mm, -17.54 mm], [20.91 mm, -19.14 mm], [19.44 mm, -20.63 mm], [17.86 mm, -22.01 mm], [16.18 mm, -23.28 mm], [14.41 mm, -24.41 mm], [13.21 mm, -24.84 mm], [12.36 mm, -24.92 mm], [11.51 mm, -24.84 mm]]) }
+  horn_pocket = cut(horn_plan, depth: 6 mm)
+  // Heat-set inserts go in from the inner face: hip, knee, latch roller and spring.
+  sketch hip_bore_plan on yz(77 mm) { bore = circle(d: 4 mm) }
+  hip_bore = cut(hip_bore_plan, depth: 12.5 mm)
+  sketch insert_plan on yz(72 mm) { bores = circle(d: 4 mm, center: [41.7812 mm, -49.7929 mm]) + circle(d: 4 mm, center: [28.604 mm, -34.089 mm]) + circle(d: 4 mm, center: [42.8335 mm, -58.0477 mm]) }
+  insert_bores = cut(insert_plan, depth: 9 mm)
+  sketch bolt_plan on yz(81 mm) { bolts = circle(d: 3.3 mm) + circle(d: 3.3 mm, center: [41.7812 mm, -49.7929 mm]) }
+  bolt_holes = cut(bolt_plan, depth: 17 mm)
+  // The safety pin lands here at full crouch.
+  sketch pin_plan on yz(81 mm) { hole = circle(d: 3.3 mm, center: [9.6418 mm, -11.4907 mm]) }
+  pin_hole = cut(pin_plan, depth: 12 mm)
+  frame print_bed = place(origin: [65 mm, 0, 0], z: [-1, 0, 0])
+  frame hip = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame knee = place(origin: [2 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame guard = place(origin: [73 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame knee_ring = place(origin: [74.8 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame roller_ring = place(origin: [65 mm, 28.604 mm, -34.089 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame roller = place(origin: [64 mm, 28.604 mm, -34.089 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame roller_bolt = place(origin: [60 mm, 28.604 mm, -34.089 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame spring = place(origin: [65 mm, 42.8335 mm, -58.0477 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame coil_end = place(origin: [60 mm, 42.8335 mm, -58.0477 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

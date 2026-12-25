@@ -1,0 +1,17 @@
+partdown 3
+part "Ultrasonic sensor" {
+  bought
+  designation "HC-SR04"
+  mass 9 g
+  color "#c9ccd0"
+  sketch board_plan on xy { outline = rect(45.4 mm, 20.4 mm) - repeat(circle(d: 2.2 mm), at: grid(center: [0, 0], count: [2, 2], step: [42.8 mm, 17.8 mm])) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch can_plan on xy { cans = circle(d: 16 mm, center: [-13 mm, 0]) + circle(d: 16 mm, center: [13 mm, 0]) }
+  cans = extrude(can_plan, 12 mm)
+  sketch mesh_plan on cans.top { wells = circle(d: 13 mm, center: [-13 mm, 0]) + circle(d: 13 mm, center: [13 mm, 0]) }
+  wells = cut(mesh_plan, depth: 0.8 mm)
+  color board.sides "#2f6fb3"
+  color board.end "#2f6fb3"
+  color wells.floor "#55595f"
+  frame board_front = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

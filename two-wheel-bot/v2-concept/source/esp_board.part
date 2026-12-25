@@ -1,0 +1,9 @@
+partdown 3
+part "ESP32 board" {
+  bought
+  designation "ESP32 DevKit"
+  mass 6 g
+  color "#1d1f23"
+  body = import("esp_board.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

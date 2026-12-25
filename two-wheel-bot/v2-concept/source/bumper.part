@@ -1,0 +1,12 @@
+partdown 3
+part "Stop sleeve" {
+  material "TPU" (density: 1210 kg/m3)
+  color "#2b2d31"
+  made by print(walls: 4, infill: 100)
+  or made by cut, material "Silicone rubber" (density: 1150 kg/m3)
+  // A rubber sleeve on the rear post. The thigh's two lugs stop against it.
+  sketch plan on xy { outline = circle(d: 16 mm) - circle(d: 11.3 mm) }
+  sleeve = extrude(plan, 7.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

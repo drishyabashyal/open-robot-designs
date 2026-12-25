@@ -1,0 +1,31 @@
+partdown 3
+part "Rocker link" {
+  material "PETG"
+  color "#e5602b"
+  made by print(walls: 5, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+  // Steers the shank as the thigh swings, so the wheel goes straight up and down.
+  sketch plan on yz(65 mm) {
+    ends = circle(d: 16 mm, center: [-45 mm, -13 mm]) + circle(d: 16 mm, center: [24.5867 mm, -62.7002 mm])
+    bar = slot(from: [-45 mm, -13 mm], to: [24.5867 mm, -62.7002 mm], width: 10.5 mm)
+    outline = ends + bar
+  }
+  bar = extrude(plan, 8 mm)
+  sketch bore_plan on yz(74 mm) { bores = circle(d: 10.1 mm, center: [-45 mm, -13 mm]) + circle(d: 10.1 mm, center: [24.5867 mm, -62.7002 mm]) }
+  bores = cut(bore_plan, depth: 5 mm)
+  sketch body_bore_plan on yz(74 mm) { bore = circle(d: 10.1 mm, center: [-45 mm, -13 mm]) }
+  body_bore = cut(body_bore_plan, depth: 10 mm)
+  // The lower bolt's head sits inside the link, clear of the spring.
+  sketch head_plan on yz(74 mm) { head = circle(d: 7 mm, center: [24.5867 mm, -62.7002 mm]) }
+  head_room = cut(head_plan, depth: 10 mm)
+  sketch groove_plan on yz(73 mm) { groove = slot(from: [-31.9799 mm, -22.2992 mm], to: [11.5666 mm, -53.401 mm], width: 4 mm) }
+  groove = cut(groove_plan, depth: 1.5 mm)
+  frame print_bed = place(origin: [65 mm, 0, 0], z: [-1, 0, 0])
+  frame body = place(origin: [0, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame tip = place(origin: [0, 24.5867 mm, -62.7002 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame b0 = place(origin: [65 mm, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame b1 = place(origin: [69 mm, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame b3 = place(origin: [69 mm, 24.5867 mm, -62.7002 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame tip_bolt = place(origin: [69 mm, 24.5867 mm, -62.7002 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame body_ring = place(origin: [64 mm, -45 mm, -13 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

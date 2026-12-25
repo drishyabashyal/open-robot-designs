@@ -1,0 +1,18 @@
+partdown 3
+part "Lidar head" {
+  bought
+  designation ""
+  mass 30 g
+  color "#2c2f35"
+  sketch plan on xy { outline = circle(d: 47 mm) }
+  head = extrude(plan, 20 mm)
+  soft = fillet(edges(head.top, head.sides), 2.5 mm)
+  // The dark band that the laser looks through.
+  sketch band_plan on xz { band = rect(4 mm, 9 mm, center: [24.5 mm, 9.5 mm]) }
+  band = cut(band_plan, axis: y)
+  color band.walls "#7a1f1a"
+  sketch lens_plan on xz(18 mm) { lenses = circle(d: 6 mm, center: [-7 mm, 9.5 mm]) + circle(d: 6 mm, center: [7 mm, 9.5 mm]) }
+  lenses = extrude(lens_plan, 5.4 mm)
+  color lenses.end "#0c0d10"
+  frame spin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

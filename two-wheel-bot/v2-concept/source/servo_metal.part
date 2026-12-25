@@ -1,0 +1,9 @@
+partdown 3
+part "Servo spline" {
+  bought
+  designation ""
+  mass 3 g
+  color "#d2b04c"
+  body = import("servo_metal.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

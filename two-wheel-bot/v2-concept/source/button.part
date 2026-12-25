@@ -1,0 +1,16 @@
+partdown 3
+part "Main power switch" {
+  bought
+  designation "20 mm round rocker switch, 20 A at 12 V DC"
+  mass 8 g
+  color "#1f2125"
+  sketch flange_plan on xy { flange = circle(d: 23 mm) }
+  flange = extrude(flange_plan, 2 mm)
+  sketch barrel_plan on xy { barrel = circle(d: 19.8 mm) }
+  barrel = extrude(barrel_plan, 14 mm, down: true)
+  soft = chamfer(edges(flange.top, flange.sides), 0.6 mm)
+  sketch rocker_plan on xy(1 mm) { rocker = rect(9.5 mm, 15 mm, corner: 1.5 mm) }
+  rocker = extrude(rocker_plan, 3 mm)
+  color rocker.end "#e5602b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 3
+part "Tyre" {
+  material "TPU" (density: 1210 kg/m3)
+  color "#26282c"
+  made by print(walls: 3, infill: 20)
+  or made by mold, material "Silicone rubber" (density: 1150 kg/m3)
+  sketch ring_plan on yz(88 mm) { ring = circle(d: 100 mm) - circle(d: 90 mm) }
+  ring = extrude(ring_plan, 26 mm)
+  // Staggered lugs, for grip on smooth floors.
+  sketch lug_plan on yz(100 mm) { gaps = spin(rect(4 mm, 3.4 mm, center: [50 mm, 0]), count: 30) }
+  inner_lugs = cut(lug_plan, depth: 13 mm)
+  sketch lug_plan_out on yz(115 mm) { gaps = turn(spin(rect(4 mm, 3.4 mm, center: [50 mm, 0]), count: 30), 6 deg) }
+  outer_lugs = cut(lug_plan_out, depth: 13 mm)
+  frame axle = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [88 mm, 0, 0], z: [-1, 0, 0])
+}

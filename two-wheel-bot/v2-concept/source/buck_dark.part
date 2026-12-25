@@ -1,0 +1,9 @@
+partdown 3
+part "Buck converter terminals" {
+  bought
+  designation ""
+  mass 5 g
+  color "#202226"
+  body = import("buck_dark.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

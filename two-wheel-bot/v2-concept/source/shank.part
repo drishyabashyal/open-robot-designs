@@ -1,0 +1,46 @@
+partdown 3
+part "Shank and motor mount" {
+  material "PETG"
+  color "#ece6da"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plan on yz(74 mm) {
+    bone = slot(from: [3.4 mm, -108.4423 mm], to: [41.7812 mm, -49.7929 mm], width: 32 mm, end_width: 18 mm)
+    heel = slot(from: [14.3517 mm, -91.7073 mm], to: [24.5867 mm, -62.7002 mm], width: 26 mm, end_width: 17 mm)
+    bridge = polygon([[41.7812 mm, -49.7929 mm], [24.5867 mm, -62.7002 mm], [19.8275 mm, -83.3398 mm]])
+    outline = round(bone + heel + bridge, 5 mm)
+  }
+  bone = extrude(plan, 10 mm)
+  soft = fillet(edges(bone.right, bone.sides), 1.5 mm)
+  // The gearbox slides into this collar, and two M3 screws hold its face.
+  sketch collar_plan on yz(60 mm) { collar = circle(d: 32 mm, center: [3.4 mm, -108.4423 mm]) }
+  collar = extrude(collar_plan, 15 mm)
+  sketch link_tip_plan on yz(71 mm) { tip = circle(d: 5.2 mm, center: [24.5867 mm, -62.7002 mm]) }
+  link_tip = extrude(link_tip_plan, 4 mm)
+  sketch motor_plan on yz(80 mm) { gearbox = circle(d: 25.4 mm, center: [3.4 mm, -108.4423 mm]) }
+  motor_bore = cut(motor_plan, depth: 24 mm)
+  sketch face_plan on yz(86 mm) { holes = circle(d: 7.6 mm, center: [3.4 mm, -108.4423 mm]) + circle(d: 3.4 mm, center: [7.5069 mm, -102.1667 mm]) + circle(d: 3.4 mm, center: [-0.7069 mm, -114.7179 mm]) }
+  face_holes = cut(face_plan, depth: 10 mm)
+  sketch head_plan on yz(84 mm) { heads = circle(d: 6.2 mm, center: [7.5069 mm, -102.1667 mm]) + circle(d: 6.2 mm, center: [-0.7069 mm, -114.7179 mm]) }
+  screw_heads = cut(head_plan, depth: 1.9 mm)
+  sketch knee_plan on yz(86 mm) { bore = circle(d: 10.1 mm, center: [41.7812 mm, -49.7929 mm]) }
+  knee_bore = cut(knee_plan, depth: 14 mm)
+  sketch insert_plan on yz(86 mm) { insert = circle(d: 4 mm, center: [24.5867 mm, -62.7002 mm]) }
+  link_insert = cut(insert_plan, depth: 11.4 mm)
+  sketch link_bolt_plan on yz(86 mm) { bolt = circle(d: 3.3 mm, center: [24.5867 mm, -62.7002 mm]) }
+  link_bolt_hole = cut(link_bolt_plan, depth: 17 mm)
+  sketch window_plan on yz(86 mm) { window = slot(from: [18.1848 mm, -85.85 mm], to: [29.684 mm, -68.2783 mm], width: 9 mm, end_width: 6 mm) }
+  window = cut(window_plan, depth: 14 mm)
+  frame print_bed = place(origin: [84 mm, 0, 0], z: [1, 0, 0])
+  frame knee = place(origin: [0, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame link = place(origin: [-2 mm, 24.5867 mm, -62.7002 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame axle = place(origin: [0, 3.4 mm, -108.4423 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame motor = place(origin: [80 mm, 3.4 mm, -108.4423 mm], z: [-1, 0, 0], x: [0, 0.54758, 0.83675])
+  frame b0 = place(origin: [74 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame b1 = place(origin: [80 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame knee_bolt = place(origin: [85 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame knee_ring = place(origin: [84 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame gap_ring = place(origin: [78 mm, 41.7812 mm, -49.7929 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame motor_screw0 = place(origin: [82.1 mm, 7.5069 mm, -102.1667 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame motor_screw1 = place(origin: [82.1 mm, -0.7069 mm, -114.7179 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

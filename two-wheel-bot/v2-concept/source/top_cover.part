@@ -1,0 +1,25 @@
+partdown 3
+part "Top cover" {
+  material "PETG"
+  color "#e5602b"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  // Closes the roof until there is a lidar. The lidar adapter uses the same four screws.
+  sketch plan on xy(74 mm) { plate = rect(70 mm, 70 mm, center: [0, 2 mm], corner: 10 mm) }
+  plate = extrude(plan, 4 mm)
+  soft = chamfer(edges(plate.top, plate.sides), 1 mm)
+  screws = hole(plate.top, at: [[29 mm, -29 mm], [-29 mm, -29 mm], [29 mm, 33 mm], [-29 mm, 33 mm]], d: 3.4 mm)
+  // A low crown with sweep rings, in the lidar's place.
+  sketch crown_low on xy(78 mm) { outline = circle(d: 54 mm, center: [0, 2 mm]) }
+  sketch crown_high on xy(84 mm) { outline = circle(d: 44 mm, center: [0, 2 mm]) }
+  crown = loft([crown_low, crown_high])
+  sketch ring_plan on xy(84 mm) { rings = circle(d: 38 mm, center: [0, 2 mm]) - circle(d: 35 mm, center: [0, 2 mm]) + circle(d: 28 mm, center: [0, 2 mm]) - circle(d: 25 mm, center: [0, 2 mm]) + circle(d: 18 mm, center: [0, 2 mm]) - circle(d: 15 mm, center: [0, 2 mm]) + circle(d: 7 mm, center: [0, 2 mm]) }
+  rings = cut(ring_plan, depth: 1.2 mm)
+  frame print_bed = place(origin: [0, 0, 74 mm], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw0 = place(origin: [29 mm, -29 mm, 78 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw1 = place(origin: [-29 mm, -29 mm, 78 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw2 = place(origin: [29 mm, 33 mm, 78 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw3 = place(origin: [-29 mm, 33 mm, 78 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 3
+part "Name badge" {
+  material "PLA"
+  color "#26282c"
+  made by print(walls: 2, infill: 100, layer: 0.1 mm)
+  or made by print(process: "resin"), material "Rigid resin" (density: 1180 kg/m3)
+  // Fine trim, drawn for a 0.25 mm nozzle: lines 0.5 mm wide and 0.4 mm high.
+  sketch plan on xy { outline = rect(74 mm, 24 mm, corner: 4 mm) }
+  plate = extrude(plan, 1.6 mm)
+  soft = chamfer(edges(plate.top, plate.sides), 0.4 mm)
+  // A lidar sweep: rings that spread out from the robot, and the points they find.
+  sketch sweep_plan on plate.top {
+    window = rect(68 mm, 12.6 mm, center: [0, 3.9 mm], corner: 1.5 mm)
+    rings = (circle(r: 8 mm, center: [0, -6 mm]) - circle(r: 7.5 mm, center: [0, -6 mm])) + (circle(r: 12 mm, center: [0, -6 mm]) - circle(r: 11.5 mm, center: [0, -6 mm])) + (circle(r: 16 mm, center: [0, -6 mm]) - circle(r: 15.5 mm, center: [0, -6 mm])) + (circle(r: 20 mm, center: [0, -6 mm]) - circle(r: 19.5 mm, center: [0, -6 mm])) + (circle(r: 24 mm, center: [0, -6 mm]) - circle(r: 23.5 mm, center: [0, -6 mm])) + (circle(r: 28 mm, center: [0, -6 mm]) - circle(r: 27.5 mm, center: [0, -6 mm])) + (circle(r: 32 mm, center: [0, -6 mm]) - circle(r: 31.5 mm, center: [0, -6 mm])) + (circle(r: 36 mm, center: [0, -6 mm]) - circle(r: 35.5 mm, center: [0, -6 mm]))
+    sweep = (rings & window) - repeat(circle(d: 2.2 mm), at: [[-27 mm, 7.2 mm], [-21 mm, 3.4 mm], [-13.5 mm, 8.4 mm], [-6 mm, 5.2 mm], [3 mm, 8.8 mm], [10 mm, 4.6 mm], [17.5 mm, 7.6 mm], [24 mm, 2.6 mm], [30 mm, 8 mm]])
+    points = repeat(circle(d: 1.2 mm), at: [[-27 mm, 7.2 mm], [-21 mm, 3.4 mm], [-13.5 mm, 8.4 mm], [-6 mm, 5.2 mm], [3 mm, 8.8 mm], [10 mm, 4.6 mm], [17.5 mm, 7.6 mm], [24 mm, 2.6 mm], [30 mm, 8 mm]])
+    outline = sweep + points
+  }
+  sweep = extrude(sweep_plan, 0.4 mm)
+  sketch name_plan on plate.top { name = text("TWO WHEEL BOT V2", height: 4.2 mm, font: bold, at: [0, -9 mm], align: center) }
+  name = extrude(name_plan, 0.4 mm)
+  color sweep.end "#e5602b"
+  color name.end "#e5602b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

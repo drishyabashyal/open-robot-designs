@@ -1,0 +1,10 @@
+partdown 3
+part "Display glass" {
+  bought
+  designation ""
+  mass 2 g
+  color "#10131a"
+  body = import("lcd_screen.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [21.25 mm, 33.6 mm, 1.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

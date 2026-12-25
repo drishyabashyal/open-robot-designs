@@ -1,0 +1,68 @@
+partdown 3
+part "Electronics deck" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param driver_pitch_x = 16 mm in 10..20 mm "Motor driver holes, across"
+  param driver_pitch_y = 16 mm in 10..20 mm "Motor driver holes, along"
+  // rough: the motor driver board isn't measured yet. Set its hole spacing above.
+  // Buck converter, ESP32, motor driver and IMU live here, just above the hip axis.
+  sketch plan on xy(18 mm) {
+    plate = rect(101.4 mm, 100 mm, center: [0, 7 mm], corner: 3 mm)
+    front_tab = rect(14 mm, 12 mm, center: [50.7 mm, -47 mm])
+    rear_tab = rect(14 mm, 11.6 mm, center: [50.7 mm, 44 mm])
+    cap_heads = rect(8 mm, 8 mm, center: [51 mm, -26 mm]) + rect(8 mm, 8 mm, center: [51 mm, 26 mm])
+    screws = repeat(circle(d: 3.4 mm), at: [[47.2 mm, -36 mm], [-47.2 mm, -36 mm], [47.2 mm, 54 mm], [-47.2 mm, 54 mm]])
+    posts = repeat(circle(d: 3.4 mm), at: [[-40 mm, -36 mm], [40 mm, -36 mm], [-40 mm, 41.5 mm], [40 mm, 41.5 mm]])
+    leads = slot(from: [-25 mm, 48 mm], to: [-5 mm, 48 mm], width: 9 mm) + slot(from: [-20 mm, -36 mm], to: [20 mm, -36 mm], width: 8 mm)
+    outline = plate - front_tab - rear_tab - mirror(front_tab, across: y) - mirror(rear_tab, across: y) - cap_heads - mirror(cap_heads, across: y) - screws - posts - leads
+  }
+  plate = extrude(plan, 3 mm)
+  // Stand-offs under the buck converter.
+  sketch buck_posts_plan on xy(20 mm) { posts = repeat(circle(d: 7.6 mm), at: [[-42.7 mm, -26.6 mm], [-11.3 mm, -26.6 mm], [-42.7 mm, 34.6 mm], [-11.3 mm, 34.6 mm]]) }
+  buck_posts = extrude(buck_posts_plan, 7 mm)
+  // Rails under the edges of the ESP32 board, clear of its pins.
+  sketch esp_posts_plan on xy(20 mm) { screwed = repeat(circle(d: 7.4 mm), at: [[13.9 mm, -20.4 mm], [37.9 mm, -20.4 mm]])
+    // The pins leave no room for inserts at this end, so the board only rests here.
+    rests = repeat(circle(d: 4.4 mm), at: [[13.9 mm, 26.6 mm], [37.9 mm, 26.6 mm]]) }
+  esp_posts = extrude(esp_posts_plan, 11.5 mm)
+  sketch driver_posts_plan on xy(20 mm) { posts = repeat(circle(d: 7.4 mm), at: grid(center: [15 mm, 43 mm], count: [2, 2], step: [driver_pitch_x, driver_pitch_y])) }
+  driver_posts = extrude(driver_posts_plan, 5 mm)
+  driver_pilots = hole(driver_posts.end, at: grid(center: [15 mm, 43 mm], count: [2, 2], step: [driver_pitch_x, driver_pitch_y]), d: 4 mm, depth: 7 mm)
+  // The IMU screws down on two solid posts. Any wobble here upsets the balance.
+  sketch imu_posts_plan on xy(20 mm) { posts = repeat(circle(d: 7.2 mm), at: [[-4.1 mm, -8.2 mm], [-4.1 mm, 7.1 mm]]) }
+  imu_posts = extrude(imu_posts_plan, 9.6 mm)
+  imu_pilots = hole(imu_posts.end, at: [[-4.1 mm, -8.2 mm], [-4.1 mm, 7.1 mm]], d: 4 mm, depth: 8 mm)
+  pilot_plan_buck = hole(buck_posts.end, at: [[-42.7 mm, -26.6 mm], [-11.3 mm, -26.6 mm], [-42.7 mm, 34.6 mm], [-11.3 mm, 34.6 mm]], d: 4 mm, depth: 7 mm)
+  pilot_plan_esp = hole(esp_posts.end, at: [[13.9 mm, -20.4 mm], [37.9 mm, -20.4 mm]], d: 4 mm, depth: 8 mm)
+  frame print_bed = place(origin: [0, 0, 18 mm], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame buck = place(origin: [-27 mm, 4 mm, 28.2 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame esp = place(origin: [13.9 mm, -20.4 mm, 33.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame driver = place(origin: [15 mm, 43 mm, 25 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame imu_screw0 = place(origin: [-4.1 mm, -8.2 mm, 31.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame imu_screw1 = place(origin: [-4.1 mm, 7.1 mm, 31.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame driver_screw0 = place(origin: [7 mm, 35 mm, 26.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame driver_screw1 = place(origin: [23 mm, 35 mm, 26.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame driver_screw2 = place(origin: [7 mm, 51 mm, 26.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame driver_screw3 = place(origin: [23 mm, 51 mm, 26.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame buck_screw0 = place(origin: [-42.7 mm, -26.6 mm, 28.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame buck_screw1 = place(origin: [-11.3 mm, -26.6 mm, 28.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame buck_screw2 = place(origin: [-42.7 mm, 34.6 mm, 28.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame buck_screw3 = place(origin: [-11.3 mm, 34.6 mm, 28.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame esp_screw0 = place(origin: [13.9 mm, -20.4 mm, 33.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame esp_screw1 = place(origin: [37.9 mm, -20.4 mm, 33.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame esp_screw2 = place(origin: [13.9 mm, 26.1 mm, 33.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame esp_screw3 = place(origin: [37.9 mm, 26.1 mm, 33.1 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame imu = place(origin: [3.5 mm, -20 mm, 22 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame post0 = place(origin: [-40 mm, -36 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame post1 = place(origin: [40 mm, -36 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame post2 = place(origin: [-40 mm, 41.5 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame post3 = place(origin: [40 mm, 41.5 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw0 = place(origin: [-47.2 mm, -36 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw1 = place(origin: [47.2 mm, -36 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw2 = place(origin: [-47.2 mm, 54 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw3 = place(origin: [47.2 mm, 54 mm, 21 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

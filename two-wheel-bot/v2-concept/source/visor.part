@@ -1,0 +1,25 @@
+partdown 3
+part "Visor" {
+  material "PETG"
+  color "#26282c"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  // The dark face. The two sonar cans look out of it like eyes.
+  sketch plate_plan on xy { outline = rect(95.4 mm, 25.4 mm, corner: 5.7 mm) }
+  plate = extrude(plate_plan, 2.8 mm)
+  sketch ring_plan on plate.top { rings = circle(d: 22 mm, center: [-13 mm, 0]) + circle(d: 22 mm, center: [13 mm, 0]) - circle(d: 19.6 mm, center: [-13 mm, 0]) - circle(d: 19.6 mm, center: [13 mm, 0]) }
+  // Fine rings around the eyes.
+  rings = cut(ring_plan, depth: 0.6 mm)
+  sketch post_plan on plate.bottom { posts = repeat(circle(d: 4.6 mm), at: grid(center: [0, 0], count: [2, 2], step: [42.8 mm, 17.8 mm])) }
+  posts = extrude(post_plan, 7.6 mm)
+  sketch eye_plan on xy(6 mm) { eyes = circle(d: 16.6 mm, center: [-13 mm, 0]) + circle(d: 16.6 mm, center: [13 mm, 0]) }
+  eyes = cut(eye_plan)
+  pilots = hole(posts.end, at: grid(center: [0, 0], count: [2, 2], step: [42.8 mm, 17.8 mm]), d: 1.7 mm, depth: 7 mm)
+  screws = hole(plate.top, at: [[-44.5 mm, 0], [44.5 mm, 0]], d: 3.4 mm)
+  frame print_bed = place(origin: [0, 0, 2.8 mm], z: [0, 0, 1])
+  soft = chamfer(edges(plate.top, plate.sides), 1 mm)
+  frame seat = place(origin: [0, 0, 1.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame sonar = place(origin: [0, 0, -7.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw0 = place(origin: [-44.5 mm, 0, 2.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw1 = place(origin: [44.5 mm, 0, 2.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

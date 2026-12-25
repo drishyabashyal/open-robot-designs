@@ -1,0 +1,14 @@
+partdown 3
+part "12 mm hex coupler" {
+  bought
+  designation "12 mm hex, 4 mm bore, M4 end screw"
+  material "360 brass"
+  color "#c9a24a"
+  sketch barrel_plan on yz(85 mm) { barrel = circle(d: 9.5 mm) }
+  barrel = extrude(barrel_plan, 5 mm)
+  sketch hex_plan on yz(89 mm) { hex = ngon(6, across: 12 mm) }
+  hex = extrude(hex_plan, 8.8 mm)
+  sketch bore_plan on yz(99 mm) { bore = circle(d: 4.1 mm) }
+  bore = cut(bore_plan, depth: 16 mm)
+  frame axle = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

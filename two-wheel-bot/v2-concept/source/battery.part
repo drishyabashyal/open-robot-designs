@@ -1,0 +1,15 @@
+partdown 3
+part "3S LiPo pack" {
+  // rough: a common 1300 mAh to 1500 mAh 3S size. Measure the pack that is used.
+  bought
+  designation "3S LiPo, up to 75 x 34 x 27 mm"
+  mass 130 g
+  color "#2d6cb5"
+  param width = 34 mm in 25..35 mm "Pack width"
+  param length = 74 mm in 50..75 mm "Pack length"
+  param height = 27 mm in 15..27 mm "Pack height"
+  sketch plan on xy { outline = rect(width, length, corner: 2 mm) }
+  pack = extrude(plan, height)
+  soft = fillet(edges(pack.top, pack.sides), 2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

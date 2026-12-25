@@ -1,0 +1,21 @@
+partdown 3
+part "Spring latch" {
+  material "PETG"
+  color "#e5602b"
+  made by print(walls: 6, infill: 100)
+  or made by machine, material "6061-T6"
+  // Hooks under the roller on the thigh and holds the crouch. The pull runs through its pivot, so it takes little effort to turn.
+  sketch hook_plan on yz(57.9 mm) { outline = polygon([[49.74 mm, -28.73 mm], [44.07 mm, -36.42 mm], [39.24 mm, -36.78 mm], [31.12 mm, -31.3 mm], [30.63 mm, -29.52 mm], [32.08 mm, -27.37 mm], [32.53 mm, -27.61 mm], [32.91 mm, -28.15 mm], [33.63 mm, -28.87 mm], [34.46 mm, -29.43 mm], [35.89 mm, -29.94 mm], [36.99 mm, -30.03 mm], [38.92 mm, -31.08 mm], [45.08 mm, -21.96 mm], [44.59 mm, -21.01 mm], [43.6 mm, -20.88 mm], [41.99 mm, -20.39 mm], [40.5 mm, -19.6 mm], [39.2 mm, -18.53 mm], [38.13 mm, -17.23 mm], [37.7 mm, -16.5 mm], [37.05 mm, -14.94 mm], [36.72 mm, -13.29 mm], [36.72 mm, -11.61 mm], [36.85 mm, -10.77 mm], [37.33 mm, -9.16 mm], [38.13 mm, -7.67 mm], [39.2 mm, -6.37 mm], [39.82 mm, -5.8 mm], [41.23 mm, -4.86 mm], [42.78 mm, -4.22 mm], [44.44 mm, -3.89 mm], [46.12 mm, -3.89 mm], [47.78 mm, -4.22 mm], [49.33 mm, -4.86 mm], [50.74 mm, -5.8 mm], [51.93 mm, -6.99 mm], [52.86 mm, -8.39 mm], [53.51 mm, -9.95 mm], [53.84 mm, -11.61 mm], [53.84 mm, -13.29 mm], [53.71 mm, -14.13 mm], [53.23 mm, -15.74 mm], [52.67 mm, -16.82 mm], [52.74 mm, -17.48 mm]]) }
+  hook = extrude(hook_plan, 6.8 mm)
+  sketch journal_plan on yz(51.8 mm) { journal = circle(d: 12 mm, center: [45.2801 mm, -12.4485 mm]) }
+  journal = extrude(journal_plan, 7 mm)
+  // The small servo's own plastic horn, trimmed to 11 mm, drops into this slot.
+  sketch horn_plan on yz(56 mm) { slot = circle(d: 7.4 mm, center: [45.2801 mm, -12.4485 mm]) + rect(4.6 mm, 11.4 mm, center: [45.2801 mm, -12.4485 mm]) }
+  horn_slot = cut(horn_plan, depth: 6 mm)
+  sketch screw_plan on yz(66 mm) { hole = circle(d: 2.6 mm, center: [45.2801 mm, -12.4485 mm]) }
+  screw_hole = cut(screw_plan, depth: 16 mm)
+  sketch head_plan on yz(66 mm) { head = circle(d: 5.4 mm, center: [45.2801 mm, -12.4485 mm]) }
+  screw_head = cut(head_plan, depth: 7 mm)
+  frame pivot = place(origin: [0, 45.2801 mm, -12.4485 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [64.7 mm, 0, 0], z: [1, 0, 0])
+}

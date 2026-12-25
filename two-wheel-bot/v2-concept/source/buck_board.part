@@ -1,0 +1,9 @@
+partdown 3
+part "Buck converter" {
+  bought
+  designation "12 V to 5 V, 5 A for the Pi"
+  mass 8 g
+  color "#2a62a8"
+  body = import("buck_board.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

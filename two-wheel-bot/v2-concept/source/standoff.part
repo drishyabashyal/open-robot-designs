@@ -1,0 +1,10 @@
+partdown 3
+part "M3 hex standoff" {
+  bought
+  designation "M3 x 22 female-female"
+  material "360 brass"
+  color "#c9a24a"
+  sketch plan on xy { outline = ngon(6, across: 5.5 mm) - circle(d: 3.2 mm) }
+  body = extrude(plan, 22 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

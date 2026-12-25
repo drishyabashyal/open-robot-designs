@@ -1,0 +1,29 @@
+partdown 3
+part "Wheel" {
+  material "PETG"
+  color "#ece6da"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  // The axle is at the origin. The rim runs from x = 88 to 114.
+  sketch rim_plan on yz(88 mm) { rim = circle(d: 89.6 mm) - circle(d: 80 mm) }
+  rim = extrude(rim_plan, 26 mm)
+  sketch spoke_plan on yz(88 mm) {
+    blade = stroke([8 mm, 0], arc([33.0965 mm, 25.8578 mm], through: [24.7567 mm, 3.4793 mm]), width: 5.5 mm)
+    spokes = spin(blade, count: 7)
+  }
+  spokes = extrude(spoke_plan, 9 mm)
+  sketch hub_plan on yz(88 mm) { hub = circle(d: 24 mm) }
+  hub = extrude(hub_plan, 21 mm)
+  sketch barrel_plan on yz(90.5 mm) { barrel = circle(d: 10.4 mm) }
+  barrel_room = cut(barrel_plan, depth: 4 mm)
+  sketch hex_plan on yz(98 mm) { socket = ngon(6, across: 12.2 mm) }
+  hex_socket = cut(hex_plan, depth: 10 mm)
+  sketch screw_plan on yz(110 mm) { hole = circle(d: 4.4 mm) }
+  screw_hole = cut(screw_plan, depth: 22 mm)
+  sketch head_plan on yz(109 mm) { head = circle(d: 9 mm) }
+  screw_head = cut(head_plan, depth: 4.5 mm)
+  soft = chamfer(edges(rim.right + rim.left, rim.sides), 1 mm)
+  frame print_bed = place(origin: [88 mm, 0, 0], z: [-1, 0, 0])
+  frame axle = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw = place(origin: [104.5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

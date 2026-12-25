@@ -1,0 +1,9 @@
+partdown 3
+part "Raspberry Pi ports" {
+  bought
+  designation ""
+  mass 9 g
+  color "#c3c7cc"
+  body = import("pi_ports.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

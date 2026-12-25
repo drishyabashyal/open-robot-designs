@@ -1,0 +1,12 @@
+partdown 3
+part "623 bearing" {
+  bought
+  designation "623ZZ 3 x 10 x 4 mm"
+  material "Chrome steel" (density: 7800 kg/m3)
+  color "#c3c7cc"
+  sketch plan on xy { outline = circle(d: 10 mm) - circle(d: 3 mm) }
+  ring = extrude(plan, 4 mm)
+  sketch shield_plan on ring.top { gap = circle(d: 8.2 mm) - circle(d: 5.4 mm) }
+  shield = cut(shield_plan, depth: 0.25 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

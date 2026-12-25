@@ -1,0 +1,22 @@
+partdown 3
+part "Battery hatch" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plan on xy(-45 mm) { outline = rect(62 mm, 80 mm, center: [0, 1 mm], corner: 9 mm) - repeat(circle(d: 3.4 mm), at: [[25 mm, -30 mm], [-25 mm, -30 mm], [25 mm, 32 mm], [-25 mm, 32 mm]]) - rect(2.6 mm, 17 mm, center: [20.8 mm, 1 mm]) - rect(2.6 mm, 17 mm, center: [-20.8 mm, 1 mm]) }
+  plate = extrude(plan, 3 mm)
+  use pack = part("battery.part")
+  // A 16 mm hook-and-loop strap goes through the two slots and over the pack.
+  // A shallow cradle keeps the pack from sliding. It follows the size set in the battery's file.
+  sketch cradle_plan on xy(-42.5 mm) { outline = rect(37.2 mm, 77.2 mm, center: [0, 1 mm], corner: 2.5 mm) - rect(pack.width + 1 mm, pack.length + 1 mm, center: [0, 1 mm]) }
+  cradle = extrude(cradle_plan, 6 mm)
+  frame print_bed = place(origin: [0, 0, -45 mm], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame side = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame battery = place(origin: [0, 1 mm, -42 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw0 = place(origin: [25 mm, -30 mm, -45 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw1 = place(origin: [-25 mm, -30 mm, -45 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw2 = place(origin: [25 mm, 32 mm, -45 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw3 = place(origin: [-25 mm, 32 mm, -45 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Status display" {
+  bought
+  designation "2.4 inch SPI display"
+  mass 12 g
+  color "#b8382a"
+  body = import("lcd_board.step")
+  frame org = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [21.25 mm, 33.6 mm, 1.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

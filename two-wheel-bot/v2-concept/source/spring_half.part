@@ -1,0 +1,15 @@
+partdown 3
+part "Leg spring" {
+  // why: this wire keeps the wound force near 50 N, which the hip servo can hold with margin.
+  // rough: a coil can't stretch in the model, so each spring is drawn as two halves that slide. It's one spring.
+  bought
+  designation "Extension spring 9 mm outside x 1.2 mm wire x 60 mm, hook ends"
+  mass 5 g
+  color "#c3c7cc"
+  coil = tube(along: helix(d: 7.8 mm, pitch: 2.3 mm, turns: 16, about: place(origin: [0, 0, 6.5 mm], z: [0, 0, 1], x: [1, 0, 0])), d: 1.2 mm)
+  neck = tube(along: [[3.9 mm, 0, 0], [3.9 mm, 0, 7 mm]], d: 1.2 mm)
+  sketch eye_plan on xz { half = circle(r: 4.5 mm) - circle(r: 3.3 mm) }
+  eye = extrude(eye_plan, 1.2 mm, both: true)
+  frame eye_axis = place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, 1])
+  frame line = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

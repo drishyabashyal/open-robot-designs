@@ -1,0 +1,15 @@
+partdown 3
+part "Spring sleeve" {
+  material "PETG"
+  color "#3f4854"
+  made by print(walls: 4, infill: 100)
+  or made by turn, material "360 brass"
+  param height = 7 mm in 1..12 mm "Height"
+  // Each end of the spring sits on one of these, between two shoulders.
+  sketch plan on xy { outline = circle(d: 5 mm) - circle(d: 3.2 mm) }
+  ring = extrude(plan, height)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame spring = place(origin: [0, 0, height / 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

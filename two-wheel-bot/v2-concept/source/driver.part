@@ -1,0 +1,15 @@
+partdown 3
+part "Motor driver board" {
+  // rough: the TB6612 style board, about 20 mm square. Check it against the real one.
+  bought
+  designation "TB6612FNG dual motor driver"
+  mass 5 g
+  color "#b3261e"
+  sketch plan on xy { outline = rect(22 mm, 22 mm, corner: 1 mm) - repeat(circle(d: 3.2 mm), at: grid(center: [0, 0], count: [2, 2], step: [16 mm, 16 mm])) }
+  board = extrude(plan, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(7.6 mm, 5.6 mm) }
+  chip = extrude(chip_plan, 1.2 mm)
+  color chip.top "#1c1d20"
+  color chip.sides "#1c1d20"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
