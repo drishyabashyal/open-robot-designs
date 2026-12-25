@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector ROV</title>
+<meta name="claude:search" content="Interactive 3D model of a fully 3D-printed underwater glider ROV with a manta-style blended wing, two thrust-vectoring swivel nozzles and large elevons. Steer the nozzles, move the elevons and pitch flap, see through the body, and read the buoyancy trim and print list. Dark sci-fi stage with white hull panels, cyan control surfaces, orange servo pods and glowing LED lines; works on a phone.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05080d;--panel:#0b1119;--ink:#e8f1f7;--mut:#8aa0b3;--acc:#3ee6ff;--hot:#ff6a2b;--rule:#18242f}
+:root[data-theme=light]{color-scheme:light;--bg:#eef3f7;--panel:#ffffff;--ink:#0b1620;--mut:#4d6273;--acc:#0090b8;--rule:#d3dee6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"Chakra Petch",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:.02em}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 28px;padding:6px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:14px}
+h1{font-size:clamp(34px,8vw,52px)}h1 span{color:var(--acc)}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch;font-size:15px}
+.figs{display:flex;gap:22px;flex-wrap:wrap}.figs div{font-size:12px;color:var(--mut);text-transform:none}.figs b{display:block;font:600 26px/1 "Chakra Petch",sans-serif;color:var(--ink)}
+</style>
+<header><div><h1>VECTOR <span>ROV</span></h1><p>Manta-wing underwater glider. Two T200 swivel jets steer in every direction, big elevons fly it while it cruises, and it trims to exactly neutral.</p></div>
+<div class="figs"><div><b>720</b>mm span</div><div><b>467</b>mm long</div><div><b>±0 g</b>trim</div><div><b id="nthr">2</b>thrusters</div></div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(66vh,660px);min-height:360px;background:radial-gradient(120% 90% at 50% 20%,#0f2132 0%,#060b12 60%,#03060a 100%);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#8aa0b3;font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em}
+.hud{position:absolute;left:14px;top:12px;color:#cfe9f5;font:500 12px "Chakra Petch",sans-serif;letter-spacing:.08em;pointer-events:none}
+.hud b{display:block;font-size:26px;color:#3ee6ff;letter-spacing:.02em}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:#6f8798}
+aside{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
+.lbl{font:600 13px "Chakra Petch",sans-serif;letter-spacing:.06em;display:flex;justify-content:space-between;color:var(--mut)}.lbl span{color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px "Chakra Petch",sans-serif;letter-spacing:.04em;min-height:44px;padding:0 12px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#02131a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:34px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:4px 3px;border-bottom:1px solid var(--rule);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mut)}
+</style>
+<section class="stage">
+<div id="view"><div id="load">INITIALISING MODEL…</div><div class="hud">THRUST VECTOR<b id="thr">FORWARD</b><span id="err"></span></div><div class="hint">drag to orbit · pinch to zoom</div></div>
+<aside>
+<div><div class="lbl">MANOEUVRE</div><div class="chips" id="pre">
+<button data-t="0" data-a="0" class="on">Cruise</button><button data-t="75" data-a="-90">Dive</button><button data-t="90" data-a="90">Rise</button><button data-t="90" data-a="0">Sideways</button><button data-t="45" data-a="45">Climb</button></div></div>
+<div><div class="lbl">LAYOUT</div><div class="chips" id="lay">
+<button data-l="0" class="on">2 jets</button><button data-l="4">4 thrusters</button><button data-l="3">3 · gimbal</button></div></div>
+<div><label class="lbl" for="gb">GIMBAL TILT<span id="gbv">0°</span></label><input id="gb" type="range" min="-25" max="25" step="1" value="0"></div>
+<div><label class="lbl" for="tl">NOZZLE TILT<span id="tlv">0°</span></label><input id="tl" type="range" min="0" max="90" step="5" value="0"></div>
+<div><label class="lbl" for="az">NOZZLE DIRECTION<span id="azv">outboard</span></label><input id="az" type="range" min="-90" max="90" step="15" value="0"></div>
+<div><label class="lbl" for="pt">ELEVONS · PITCH<span id="ptv">0°</span></label><input id="pt" type="range" min="-20" max="20" step="1" value="0"></div>
+<div><label class="lbl" for="rl">ELEVONS · ROLL<span id="rlv">0°</span></label><input id="rl" type="range" min="-20" max="20" step="1" value="0"></div>
+<table><thead><tr><th>Servo</th><th>Joint</th><th>Servo</th><th>PWM</th></tr></thead><tbody id="tb"></tbody></table>
+<label class="chk"><input id="xr" type="checkbox">See-through body and wing</label>
+<label class="chk"><input id="hw" type="checkbox">Hide wing</label>
+<label class="chk"><input id="ao" type="checkbox" checked>Slow orbit</label>
+</aside>
+</section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+h2{font-size:19px;margin-bottom:6px;color:var(--acc)}.notes p{margin:0;color:var(--mut);font-size:15px}
+.bars div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:5px 0}.bars i{display:block;height:8px;background:var(--acc);border-radius:2px}
+</style>
+<section class="notes">
+<div><h2>Thruster layouts</h2><p id="laytxt">2 jets: longest range, slower hovering corrections.</p></div>
+<div><h2>Glides on its trim</h2><p id="trim">Loading…</p></div>
+<div><h2>Wing and load paths</h2><p>The Clark-Y wing sits low on the body and gulls up over the nacelles so the swinging jets pass underneath. Lift goes through two swept struts into the thruster housings, then the pyramids and the front ring, and through eight bolts into all four hull rings.</p></div>
+<div><h2>Control</h2><p>Elevons (108 mm span, 62 mm chord, ±20°) mix pitch and roll; the 124 mm centre flap adds pitch. The jets cover 234 of 247 directions, and the lookup table keeps every joint combination clear of the hull and wing.</p></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),view=$('view'),load=$('load');
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=0.82;view.prepend(r.domElement);
+THREE.Object3D.DefaultUp.set(0,0,1);
+const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x05101a,1400,3200);
+const cam=new THREE.PerspectiveCamera(30,1,5,9000);cam.up.set(0,0,1);cam.position.set(980,-820,560);
+const oc=new THREE.OrbitControls(cam,r.domElement);oc.target.set(10,0,10);oc.enableDamping=true;oc.autoRotateSpeed=0.5;
+sc.add(new THREE.HemisphereLight(0xcfe8ff,0x0a1622,0.55));
+const key=new THREE.DirectionalLight(0xffffff,0.95);key.position.set(500,-650,900);sc.add(key);
+const rim=new THREE.DirectionalLight(0x48d8ff,0.9);rim.position.set(-900,500,300);sc.add(rim);
+const fill=new THREE.DirectionalLight(0xff8a4a,0.25);fill.position.set(-200,-900,-400);sc.add(fill);
+const grid=new THREE.GridHelper(2400,48,0x16465c,0x0c1d29);grid.rotation.x=Math.PI/2;grid.position.z=-136;grid.material.transparent=true;grid.material.opacity=.55;sc.add(grid);
+let composer=null;
+try{composer=new THREE.EffectComposer(r);composer.addPass(new THREE.RenderPass(sc,cam));composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(512,512),0.6,0.35,0.97))}catch(e){composer=null}
+const V3=a=>new THREE.Vector3(...a);
+const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+function mesh(p){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(p.pos,Float32Array),3));g.setIndex(new THREE.BufferAttribute(b64(p.idx,Uint32Array),1));g.computeVertexNormals();
+  let m;
+  if(/^LED/.test(p.name))m=new THREE.MeshBasicMaterial({color:new THREE.Color(0.55,2.2,2.6)});
+  else m=new THREE.MeshStandardMaterial({color:new THREE.Color(...p.color.map(c=>c>0.9?c*0.86:c)),roughness:/Wing_tile|Shell_.*top|Housing|Segment_1/.test(p.name)?.42:.55,metalness:/Balls|Hull|horn|Pushrod/.test(p.name)?.7:.12,side:THREE.DoubleSide,flatShading:!/Balls|Wing_tile|Elevon|Pitch/.test(p.name),transparent:(p.alpha||1)<1,opacity:p.alpha||1});
+  return new THREE.Mesh(g,m)}
+function pivot(parent,O,N){const o=new THREE.Group(),q=new THREE.Group(),i=new THREE.Group();o.position.copy(O);i.position.copy(O).negate();parent.add(o);o.add(q);q.add(i);return{q,i,N:N.clone().normalize()}}
+let D,units=[],xray=[],wingM=[],surf={};
+function build(){
+  for(const nm of ['Elevon_L','Elevon_R','Pitch_flap']){const h=D.hinges[nm],a=V3(h[0]),b=V3(h[1]);surf[nm]=pivot(sc,a,b.clone().sub(a))}
+  for(const p of D.world){const m=mesh(p);(surf[p.grp]?surf[p.grp].i:sc).add(m);
+    if(['shell','wing','Elevon_L','Elevon_R','Pitch_flap'].includes(p.grp)&&!/^LED/.test(p.name))xray.push(m);
+    if(['wing','Elevon_L','Elevon_R','Pitch_flap'].includes(p.grp))wingM.push(m)}
+  const M=D.UNIT_M;
+  for(const side of [1,-1]){
+    const root=new THREE.Group();const mt=new THREE.Matrix4().set(M[0][0],M[0][1],M[0][2],M[0][3],M[1][0],M[1][1],M[1][2],M[1][3],M[2][0],M[2][1],M[2][2],M[2][3],0,0,0,1);
+    if(side<0)mt.premultiply(new THREE.Matrix4().makeScale(1,-1,1));root.matrixAutoUpdate=false;root.matrix.copy(mt);sc.add(root);
+    const J=D.joints,p1=pivot(root,V3(J[1][0]),V3(J[1][1])),p2=pivot(p1.i,V3(J[2][0]),V3(J[2][1])),p3=pivot(p2.i,V3(J[3][0]),V3(J[3][1]));
+    const own={fixed:root,s1:p1.i,s2:p2.i,s3:p3.i},pins={};
+    for(const p of D.unit){const m=mesh(p);
+      if(p.name.startsWith('Pinion')){const j=+p.name.split('_J')[1][0],P=D.pins[j],pv=pivot(own[p.owner],V3(P[0]),V3(P[1]));pv.i.add(m);pins[j]={pv,ratio:P[2]}}else own[p.owner].add(m)}
+    const pl=new THREE.Mesh(new THREE.ConeGeometry(34,300,40,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(0.25,1.1,1.5),transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    pl.rotation.x=-Math.PI/2;pl.position.set(0,0,235+150);p3.i.add(pl);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(37,2.2,8,48),new THREE.MeshBasicMaterial({color:new THREE.Color(0.6,2.4,2.8)}));ring.position.set(0,0,233);p3.i.add(ring);
+    units.push({p1,p2,p3,pins})}
+}
+const AZ={'-90':'up','-75':'up','-60':'up / out','-45':'up / out','-30':'up / out','-15':'out','0':'outboard','15':'out','30':'down / out','45':'down / out','60':'down / out','75':'down','90':'down'};
+function nearest(t,a){let b=null,bd=1e9;for(const row of D.lookup){const dd=Math.abs(row[0]-t)+Math.abs(row[1]-a)*(t?1:0);if(dd<bd){bd=dd;b=row}}return b}
+function word(t,a){if(t<20)return'FORWARD';const v=a<=-30?'DOWN':a>=30?'UP':'SIDEWAYS';return t<60?'FWD + '+v:v}
+function apply(){const t=+$('tl').value,a=+$('az').value;$('tlv').textContent=t+'°';$('azv').textContent=AZ[a];if(!D)return;
+  const row=nearest(t,a),j=row.slice(3,6);$('err').textContent=(row[0]!==t||(t&&row[1]!==a))?`nearest safe ${row[0]}° / ${row[1]}°`:'';$('thr').textContent=word(t,a);
+  for(const u of units){[u.p1,u.p2,u.p3].forEach((p,k)=>p.q.quaternion.setFromAxisAngle(p.N,j[k]*Math.PI/180));for(const k of [1,2,3])if(u.pins[k])u.pins[k].pv.q.quaternion.setFromAxisAngle(u.pins[k].pv.N,-j[k-1]*u.pins[k].ratio*Math.PI/180)}
+  const s=[(75-j[0])*1.5,(150-j[1])*2,-2*j[2]];$('tb').innerHTML=[0,1,2].map(k=>`<tr><td>J${k+1}</td><td>${j[k].toFixed(1)}°</td><td>${s[k].toFixed(1)}°</td><td>${Math.round(500+s[k]/360*2000)} µs</td></tr>`).join('')}
+function fins(){const p=+$('pt').value,q=+$('rl').value;$('ptv').textContent=p+'°';$('rlv').textContent=q+'°';if(!surf.Elevon_L)return;
+  const set=(nm,d)=>surf[nm].q.quaternion.setFromAxisAngle(surf[nm].N,d*Math.PI/180);set('Elevon_L',p+q);set('Elevon_R',-(p-q));set('Pitch_flap',p)}
+function mark(b){document.querySelectorAll('#pre button').forEach(x=>x.classList.toggle('on',x===b))}
+$('tl').addEventListener('input',()=>{mark();apply()});$('az').addEventListener('input',()=>{mark();apply()});$('pt').addEventListener('input',fins);$('rl').addEventListener('input',fins);
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tl').value=b.dataset.t;$('az').value=b.dataset.a;mark(b);apply()});
+$('xr').addEventListener('change',e=>xray.forEach(m=>{m.material.transparent=e.target.checked;m.material.opacity=e.target.checked?.16:1;m.material.depthWrite=!e.target.checked}));
+$('hw').addEventListener('change',e=>wingM.forEach(m=>m.visible=!e.target.checked));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)$('ao').checked=false;
+$('ao').addEventListener('change',e=>oc.autoRotate=e.target.checked);oc.autoRotate=$('ao').checked;
+r.domElement.addEventListener('pointerdown',()=>{oc.autoRotate=false;$('ao').checked=false});
+function trimText(){const T=D.trim.slice(1).filter(x=>!/outside/.test(x[1]));if(!T.length){$('trim').textContent='';return}
+  $('trim').textContent='Put the electronics centred in the hull, 40 mm below its axis, then load the keel pockets with lead: '+T.map(x=>x[0]+' g of electronics → '+(+x[2]+ +x[3]+ +x[4])+' g lead').join(', ')+'. It sits neutral and level with the centre of buoyancy '+T[T.length-1][10]+'–'+T[0][10]+' mm above the centre of gravity, so it glides hands-off.'}
+
+const conc={4:new THREE.Group(),3:new THREE.Group()};let gimbal=null;
+function cyl(r,h,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48,1,true),mat);m.rotation.x=Math.PI/2;return m}
+function thruster(parent,x,y,z,mats){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  const sh=cyl(52,62,mats.shroud);g.add(sh);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(52,3,10,48),mats.cyan);lip.position.z=31;g.add(lip);
+  const lip2=lip.clone();lip2.position.z=-31;g.add(lip2);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(21,21,90,32),mats.dark);hub.rotation.x=Math.PI/2;g.add(hub);
+  for(let k=0;k<3;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(31,3,20),mats.dark);s.position.set(Math.cos(k*2.094)*36,Math.sin(k*2.094)*36,0);s.rotation.z=k*2.094;g.add(s)}
+  const pl=new THREE.Mesh(new THREE.ConeGeometry(40,260,40,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(0.25,1.1,1.5),transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pl.rotation.x=Math.PI/2;pl.position.z=-160;g.add(pl);return g}
+function buildConcepts(){
+  const mats={shroud:new THREE.MeshStandardMaterial({color:0xdfe5ea,roughness:.4,metalness:.1,side:THREE.DoubleSide}),cyan:new THREE.MeshBasicMaterial({color:new THREE.Color(0.55,2.2,2.6)}),
+    dark:new THREE.MeshStandardMaterial({color:0x2a2e35,roughness:.6}),grey:new THREE.MeshStandardMaterial({color:0x1d2026,roughness:.55}),orange:new THREE.MeshStandardMaterial({color:0xff5a1f,roughness:.5})};
+  // 4 thrusters: vertical tunnels in a nose beak and a tail boom
+  const A=conc[4];
+  thruster(A,312,0,122,mats);
+  const beak=new THREE.Mesh(new THREE.BoxGeometry(70,70,26),mats.grey);beak.position.set(262,0,126);A.add(beak);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(60,60,40,6),mats.grey);ring.rotation.x=Math.PI/2;ring.position.set(312,0,122);ring.scale.set(1,1,1);
+  const fair=new THREE.Mesh(new THREE.TorusGeometry(58,7,8,6),mats.grey);fair.position.set(312,0,122);A.add(fair);
+  thruster(A,-262,0,40,mats);
+  const boom=new THREE.Mesh(new THREE.BoxGeometry(80,40,22),mats.grey);boom.position.set(-205,0,40);A.add(boom);
+  const fair2=fair.clone();fair2.position.set(-262,0,40);A.add(fair2);
+  // 3 thrusters: one gimballed vertical thruster under the belly + moving battery
+  const B=conc[3];
+  for(const sy of [-1,1]){const st=new THREE.Mesh(new THREE.BoxGeometry(40,12,62),mats.grey);st.position.set(0,sy*50,-160);B.add(st)}
+  const outer=new THREE.Mesh(new THREE.TorusGeometry(64,4,10,56),mats.grey);outer.position.set(0,0,-195);B.add(outer);
+  const pivX=new THREE.Group();pivX.position.set(0,0,-195);B.add(pivX);
+  const inner=new THREE.Mesh(new THREE.TorusGeometry(58,3.2,10,56),mats.orange);inner.rotation.y=Math.PI/2;pivX.add(inner);
+  const pivY=new THREE.Group();pivX.add(pivY);thruster(pivY,0,0,0,mats);
+  gimbal={pivX,pivY};
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(220,6,6),mats.dark);rail.position.set(0,0,-62);B.add(rail);
+  const bat=new THREE.Mesh(new THREE.BoxGeometry(120,70,50),mats.orange);bat.position.set(-20,0,-34);B.add(bat);gimbal.bat=bat;
+  for(const k of [3,4]){conc[k].visible=false;sc.add(conc[k])}
+}
+const LT={0:['2','2 jets: longest range; hovering corrections wait on the nozzle swing.'],
+  4:['4','4 thrusters: 2 swivel jets + vertical tunnels in a nose beak and tail boom. Instant up/down and pitch; closest to BlueROV handling.'],
+  3:['3','3 thrusters: 2 swivel jets + 1 gimballed vertical thruster under the belly. Instant up/down, quick sideways and fore-aft nudges by tilting; a sliding battery handles pitch and roll.']};
+function setLayout(l){for(const k of [3,4])conc[k].visible=(+l===k);$('nthr').textContent=LT[l][0];$('laytxt').textContent=LT[l][1];
+  document.querySelectorAll('#lay button').forEach(b=>b.classList.toggle('on',b.dataset.l==String(l)))}
+$('lay').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLayout(b.dataset.l)});
+function gimb(){const g=+$('gb').value;$('gbv').textContent=g+'°';if(!gimbal)return;gimbal.pivX.rotation.x=g*Math.PI/180;gimbal.pivY.rotation.y=g*0.6*Math.PI/180;gimbal.bat.position.x=-20+g*1.6}
+$('gb').addEventListener('input',gimb);
+window.__lay=(l,g)=>{setLayout(l);$('gb').value=g||0;gimb()};
+function resize(){const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h,false);if(composer)composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(view);
+function draw(){composer?composer.render():r.render(sc,cam)}
+window.__shot=(t,a,c,tg,p,x,hide)=>{$('tl').value=t;$('az').value=a;apply();$('pt').value=p||0;$('rl').value=0;fins();$('xr').checked=!!x;$('xr').dispatchEvent(new Event('change'));$('hw').checked=!!hide;$('hw').dispatchEvent(new Event('change'));oc.autoRotate=false;cam.position.set(...c);oc.target.set(...tg);oc.update();draw();return true};
+(async()=>{try{const res=await fetch('mesh.json.gz'),rd=res.body.getReader();let n=0,ch=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;load.textContent='INITIALISING MODEL… '+(n/1e6).toFixed(1)+' MB'}
+  D=JSON.parse(new TextDecoder().decode(await new Response(new Blob(ch).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));build();buildConcepts();load.remove();apply();fins();trimText();window.__ready=true}catch(e){load.textContent='MODEL FAILED TO LOAD'}})();
+(function loop(){requestAnimationFrame(loop);oc.update();draw()})();
+resize();apply();fins();
+}
+</script>
+</body></html>
